@@ -35,6 +35,9 @@ Item {
   // plugins, and the `liminal` object of shell.json's `bar` subtree.
   property var shell: null
   property var source: ({})
+  // The bar's API (Frame.qml's), for the Edit row's commands: whether the
+  // widgets are unlocked for dragging (bar/BarApi.qml).
+  property var barApi: null
 
   readonly property string home: Quickshell.env("HOME")
   readonly property string shellConfigPath: home + "/.config/omarchy/shell.json"
@@ -458,6 +461,7 @@ Item {
       battery: strings.t("menu.battery"),
       update: strings.t("menu.update"),
       lock: strings.t("menu.lock"),
+      edit: strings.t("edit.button"),
       custom: root.styleLabel(Palette.CUSTOM),
       use: strings.t("custom.use"),
       pick: strings.t("custom.pick"),
@@ -558,6 +562,18 @@ Item {
     function menu(): string {
       root.openPicker()
       return "ok"
+    }
+
+    // Bar widgets unlocked for dragging (the Edit row): "on" or "off".
+    function editing(): string {
+      return root.barApi && root.barApi.editing ? "on" : "off"
+    }
+
+    function setEditing(value: string): string {
+      if (value !== "on" && value !== "off" && value !== "toggle") return "one of: on, off, toggle"
+      if (root.barApi && typeof root.barApi.setEditing === "function")
+        root.barApi.setEditing(value === "toggle" ? !root.barApi.editing : value === "on")
+      return root.editing()
     }
 
     // Solid while on battery: "on" or "off".

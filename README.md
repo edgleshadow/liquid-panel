@@ -157,6 +157,14 @@ asked; [How the colors are chosen](docs/colors-and-glass.md#how-the-colors-are-c
 order. Changing the theme leaves a custom color as it is. The theme's accent
 colors are still used on it.
 
+**Edit**, in the same menu, unlocks the bar's widgets: they get an outline,
+their clicks do nothing, and dragging one along the bar puts it in its new
+place in `bar.layout` (another group, even another section), shown by a
+ghost that follows the pointer and a mark where it would land. Click Edit
+again to lock; its check mark shows while editing is on. Dragging a widget
+off the bar does not remove it, and the widgets inside the tray's drawer
+and the frame's own VPN and camera buttons do not move.
+
 **Solid on Battery**, in the same menu, shows solid whenever the laptop is
 unplugged and goes back to your glass style when it is plugged in again. A
 custom color that is glass stays your color and is drawn solid. It is
@@ -186,6 +194,8 @@ From a terminal or a keybinding:
 | `omarchy-shell liminal useFavorite <n>` | Switches to that favorite |
 | `omarchy-shell liminal saveFavorite` | Keeps the custom look in use as a favorite |
 | `omarchy-shell liminal removeFavorite <n>` | Takes that favorite off the list |
+| `omarchy-shell liminal editing` | Prints `on` or `off` for Edit (widgets unlocked for dragging) |
+| `omarchy-shell liminal setEditing on\|off\|toggle` | Changes it |
 | `omarchy-shell liminal battery` | Prints `on` or `off` for Solid on Battery |
 | `omarchy-shell liminal setBattery on\|off\|toggle` | Changes it |
 | `omarchy-shell liminal autoUpdate` | Prints `on` or `off` for Update Automatically |
@@ -220,18 +230,10 @@ them. The frame adds a few things of its own:
   is installed. Right click opens the network panel.
 - **Camera in use** (`liminal.camera`). A camera in the alert color while any
   program has a camera open.
-- **Edit button** (`liminal.edit`). Click it to unlock the bar: widgets get
-  an outline, their clicks do nothing, and dragging one along the bar puts
-  it in its new place in `bar.layout` (another group, even another
-  section), shown by a ghost that follows the pointer and a mark where it
-  would land. Click Edit again to lock. Dragging a widget off the bar does
-  not remove it, and the widgets inside the tray's drawer and the frame's
-  own VPN, camera and Edit buttons do not move.
 - **Battery percentage** beside the power widget.
 
-The VPN button, camera mark and Edit button are placed automatically; name
-`liminal.vpn`, `liminal.camera` or `liminal.edit` in `bar.layout` to place
-them yourself, or turn them off in the settings.
+Both widgets are placed automatically; name `liminal.vpn` or `liminal.camera`
+in `bar.layout` to place them yourself, or turn them off in the settings.
 
 Not carried over from Omarchy's bar: dragging widgets off the bar,
 dragging the bar to another edge, `omarchy bar position` (the frame's bar is
@@ -276,7 +278,6 @@ are optional:
 | `vpn` | true | Show the VPN button |
 | `vpnToggle` | "" | Shell command a click on the VPN button runs |
 | `camera` | true | Show the camera-in-use mark |
-| `edit` | true | Show the Edit button, which unlocks the widgets for dragging |
 
 ### Windows flush to the frame
 

@@ -3,7 +3,7 @@
 // Entry point: a full bar for the Omarchy shell (manifest kind "bar"), which
 // the shell loads in place of its own bar while shell.json's bar.id names this
 // plugin. It puts a frame window and four edge exclusions on every screen,
-// gives the frame, and the rest of the shell with it, one of Liminal's three
+// gives the frame, and the rest of the shell with it, one of Liminal's
 // styles or a colour of the user's own (style/Styles.qml), and installs what
 // comes with it (bundle/).
 //
@@ -115,6 +115,7 @@ Item {
   Styles {
     shell: root.shell
     source: root.ownConfig
+    barApi: hostApi
   }
 
   // What the companions have the frame draw: an on-screen display and

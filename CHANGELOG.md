@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.1
+
+- **Edit moved off the bar into the menu.** The Edit button that sat at the
+  bar's right end is gone; Appearance > Liminal has an Edit row instead
+  (checked while editing is on, `omarchy-shell liminal setEditing` toggles
+  it), unlocking the widgets for dragging exactly as before. The `edit`
+  setting goes with the button. (In this fork, on top of 0.14.0.)
+
 ## 0.14.0
 
 - **An Edit button on the bar.** Click it and the widgets unlock: they get

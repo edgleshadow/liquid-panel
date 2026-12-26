@@ -7,9 +7,9 @@
 // built-in bar's root is. Adapted from Omarchy 4.6.3 (MIT: see
 // LICENSE.omarchy).
 //
-// It holds no layout engine beyond the Edit button's: no dragging the bar
-// to another edge. The layout is read from shell.json's bar.layout, the edge
-// from the frame's own settings. While editing (the Edit button, below),
+// It holds no layout engine beyond editing's: no dragging the bar to
+// another edge. The layout is read from shell.json's bar.layout, the edge
+// from the frame's own settings. While editing (from the menu, below),
 // widgets can be dragged along the bar instead, their new place written
 // back to that layout (bar/Layout.js says how an entry moves).
 import QtQuick
@@ -225,7 +225,7 @@ Item {
 
   // --- editing: dragging widgets along the bar ---------------------------
 //
-// The Edit button (bar/EditButton.qml) turns this on: widgets unlock, their
+// The Edit row in the Omarchy menu turns this on: widgets unlock, their
 // clicks do nothing, and one dragged to a new place is written into
 // shell.json's bar.layout there (mutateShellConfig, as the frame's own
 // settings are written). Off again, the bar is as it was. The frame's own

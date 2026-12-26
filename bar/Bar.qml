@@ -14,9 +14,10 @@
 //
 // The widgets are the shell's own components (WidgetSlot loads them from its
 // registry), so their clicks, panels and settings are Omarchy's. The frame
-// adds a VPN button, a camera-in-use mark and an Edit button (which unlocks
-// the widgets for dragging them to a new place, BarApi.qml), and shows each
-// widget's tooltip as a popout that slides out of the bar beside it.
+// adds a VPN button and a camera-in-use mark, and shows each widget's
+// tooltip as a popout that slides out of the bar beside it. While editing
+// is on (the Edit row in the Omarchy menu, BarApi.qml) a widget can be
+// dragged to a new place instead.
 import QtQuick
 import Quickshell
 import qs.Commons
@@ -36,7 +37,7 @@ Item {
   // Widgets that stand alone in a group of their own, as Caelestia's logo,
   // workspaces, clock and power button do.
   readonly property var soloIds: ["omarchy.menu", "io.github.broken-branch.liminal.menu", "omarchy.workspaces", "omarchy.clock", "omarchy.power"]
-  readonly property var layout: buildLayout(api ? api.layoutConfig : null, config.vpn, config.camera, config.edit)
+  readonly property var layout: buildLayout(api ? api.layoutConfig : null, config.vpn, config.camera)
   readonly property bool horizontal: config.horizontal
   // Room at a group's two ends, and between one group and the next. Tighter
   // on a top bar.
@@ -51,7 +52,7 @@ Item {
   // Each region as its groups, each group as widget keys, and the entry behind
   // every key. A key is the widget's id (numbered when an id repeats), so a
   // widget keeps its slot, and what it has loaded, when shell.json is saved.
-  function buildLayout(source, withVpn, withCamera, withEdit) {
+  function buildLayout(source, withVpn, withCamera) {
     var regions = ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
     var result = { entries: {}, groups: {}, keys: {} }
     var seen = {}
@@ -79,8 +80,7 @@ Item {
     if (withCamera && !placed["liminal.camera"]) add("liminal.camera", ["omarchy.keyboard-layout", "omarchy.agents", "omarchy.bluetooth", "omarchy.audio", "omarchy.network", "omarchy.power"], ["omarchy.camera"])
     // Tailscale's widget is a VPN button already.
     if (withVpn && !placed["liminal.vpn"] && !placed["omarchy.tailscale"]) add("liminal.vpn", ["omarchy.network", "omarchy.monitor", "omarchy.power"], [])
-    // The Edit button stands at the end, after the power widget when there is one.
-    if (withEdit && !placed["liminal.edit"]) add("liminal.edit", [], ["omarchy.power"])
+
     for (r = 0; r < regions.length; r++) {
       var region = regions[r]
       var groups = []

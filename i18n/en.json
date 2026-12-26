@@ -31,7 +31,5 @@
   "vpn.connecting": "VPN connecting",
   "vpn.none": "No VPN client found. Install one, or set liminal.vpnToggle in shell.json.",
   "camera.inUse": "Camera in use",
-  "edit.button": "Edit",
-  "edit.off": "Edit bar layout: drag widgets to move them",
-  "edit.on": "Bar unlocked: drag a widget to move it, click Edit again to lock"
+  "edit.button": "Edit"
 }

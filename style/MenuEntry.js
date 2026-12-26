@@ -17,7 +17,7 @@ function row(id, fields) {
   return "  " + JSON.stringify(id) + ": " + JSON.stringify(fields) + ","
 }
 
-// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, custom, use,
+// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, custom, use,
 // pick, enter, glass, opacity, save, remove }, already translated. The menu shows
 // a row's label and nothing else of it, so the colour and opacity in use are
 // part of the enter and opacity labels.
@@ -76,6 +76,12 @@ function block(labels, favorites) {
   if (favorites.length)
     rows.push(row(custom + ".remove", { icon: "\u{F1565}", label: labels.remove, action: "omarchy-shell -q liminal removeFavoriteMenu" }))
   rows.push(
+    row("appearance.liminal.edit", {
+      icon: "\u{F040}",
+      label: labels.edit,
+      checked: '[[ $(omarchy-shell liminal editing 2>/dev/null) == "on" ]]',
+      action: "omarchy-shell -q liminal setEditing toggle"
+    }),
     row("appearance.liminal.battery", {
       icon: "\u{F0079}",
       label: labels.battery,

@@ -67,7 +67,6 @@ Item {
   readonly property string localSource: {
     if (moduleName === "liminal.vpn") return Qt.resolvedUrl("VpnButton.qml")
     if (moduleName === "liminal.camera") return Qt.resolvedUrl("CameraIndicator.qml")
-    if (moduleName === "liminal.edit") return Qt.resolvedUrl("EditButton.qml")
     if (customType === "command") return Qt.resolvedUrl("CommandWidget.qml")
     if (customType === "qml") {
       var source = String(moduleSettings.source || "")
@@ -125,7 +124,7 @@ Item {
     api.unregisterSlot(slot)
   }
 
-  // While editing (the Edit button, bar/EditButton.qml), a widget gives its
+  // While editing (the Edit row in the Omarchy menu), a widget gives its
   // clicks up and can be dragged to a new place instead. No tooltips then.
   readonly property bool editing: !!(api && api.editing)
   readonly property bool draggable: slot.editing && !!api && api.isDraggableSlot(slot)
