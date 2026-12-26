@@ -30,9 +30,12 @@ One install, and all of it comes together:
   and password field between cards for the system, media, usage and
   notifications. It is off unless you turn it on, and until then the lock
   screen is Omarchy's own: [The lock screen](#the-lock-screen) below.
-- **Three styles and a color of your own**, picked from the Omarchy menu,
+- **Four styles and a color of your own**, picked from the Omarchy menu,
   with an option to fall back to solid on battery. Password prompts and
   tooltips take the same colors.
+- **An editable bar.** Appearance > Liminal > Edit unlocks the widgets:
+  drag one along the bar to a new place (another group or section too),
+  written straight into `bar.layout`. See [Use](#use).
 - **Windows flush to the frame.** No window gaps, borders or rounded corners
   while the frame is up, so the frame is the only edge on the screen. Floating
   windows keep their border, since it is all that sets them apart.
@@ -46,12 +49,18 @@ Liminal works with any theme. The preview shows it on
 [Rainy Glass](https://github.com/broken-branch/omarchy-rainy-glass-theme),
 then on Omarchy's Tokyo Night and Rose Pine.
 
+This copy is [edgleshadow's fork](https://github.com/edgleshadow/liminal) of
+[broken-branch/liminal](https://github.com/broken-branch/liminal), adding the
+Follow Omarchy style and the menu's Edit row (see [Changelog](CHANGELOG.md)).
+Installing or updating from the URL below keeps you on this fork.
+
 ## Install
 
-Needs Omarchy 4.6 or later.
+Needs Omarchy 4.6 or later, from
+[github.com/edgleshadow/liminal](https://github.com/edgleshadow/liminal):
 
 ```bash
-omarchy plugin add https://github.com/broken-branch/liminal --enable
+omarchy plugin add https://github.com/edgleshadow/liminal --enable
 ```
 
 Enabling it makes it the bar. It starts in **solid**. In its first few
@@ -536,7 +545,7 @@ then on treated as yours.
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/broken-branch/liminal/issues) with your
+Open an [issue](https://github.com/edgleshadow/liminal/issues) with your
 Omarchy version (`omarchy version`), the output of
 `omarchy-shell liminal status`, and any lines that mention `liminal` in the
 shell's log (`journalctl --user -b -t omarchy-shell | grep -i liminal`). To get back to
