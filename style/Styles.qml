@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// The frame's three styles: light glass, dark glass or a solid colour for the
+// The frame's styles: light glass, dark glass or a solid colour for the
 // frame and everything else the Omarchy shell draws (panels, menus,
 // notifications, tooltips, password prompts, the lock screen), with the
-// colours worked out from whatever theme is active. A fourth, Custom, takes
-// a colour of the user's own in place of the theme's, solid or as glass of
-// an opacity they choose, with the looks they keep as favourites.
+// colours worked out from whatever theme is active. Follow Omarchy instead
+// leaves the shell's own theme colours alone. Custom takes a colour of the
+// user's own in place of the theme's, solid or as glass of an opacity they
+// choose, with the looks they keep as favourites.
 //
 // It changes no theme and writes no theme file. The shell already merges a
 // user layer over the active theme's shell.toml (Commons.Color.userShellValues,
@@ -453,6 +454,7 @@ Item {
       solid: root.styleLabel("solid"),
       lightGlass: root.styleLabel("light-glass"),
       darkGlass: root.styleLabel("dark-glass"),
+      omarchy: root.styleLabel(Palette.OMARCHY),
       battery: strings.t("menu.battery"),
       update: strings.t("menu.update"),
       lock: strings.t("menu.lock"),
@@ -498,10 +500,12 @@ Item {
     onTriggered: root.syncMenu()
   }
 
-  // The styles there are to choose from: the three, and Custom once it has
-  // a colour of its own (before that it looks the same as solid).
+  // The styles there are to choose from: the three, Follow Omarchy, and
+  // Custom once it has a colour of its own (before that it looks the same
+  // as solid).
   function choices() {
-    return root.custom.color ? Palette.STYLES.concat([Palette.CUSTOM]) : Palette.STYLES
+    var styles = Palette.STYLES.concat([Palette.OMARCHY])
+    return root.custom.color ? styles.concat([Palette.CUSTOM]) : styles
   }
 
   // The same choices as a prompt, for a keybinding:
@@ -509,7 +513,7 @@ Item {
   function openPicker() {
     if (pickerProcess.running) return
     var options = []
-    var icons = { "solid": "\u{F0764}", "light-glass": "\u{F00B5}", "dark-glass": "\u{F1854}", "custom": "\u{F03D8}" }
+    var icons = { "solid": "\u{F0764}", "light-glass": "\u{F00B5}", "dark-glass": "\u{F1854}", "omarchy": "\u{F015}", "custom": "\u{F03D8}" }
     var styles = root.choices()
     for (var i = 0; i < styles.length; i++)
       options.push(icons[styles[i]] + "\t" + root.styleLabel(styles[i]))
@@ -543,7 +547,7 @@ Item {
     }
 
     function set(style: string): string {
-      return root.setStyle(style) ? "ok" : "unknown style; one of: " + Palette.STYLES.concat([Palette.CUSTOM]).join(", ")
+      return root.setStyle(style) ? "ok" : "unknown style; one of: " + Palette.STYLES.concat([Palette.OMARCHY, Palette.CUSTOM]).join(", ")
     }
 
     function cycle(): string {

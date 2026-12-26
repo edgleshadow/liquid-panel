@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0
+
+- **Follow Omarchy**, a new style in Appearance > Liminal: Liminal adds no
+  colours of its own, so the frame, panels, menus and prompts keep the
+  colours and opacities the active theme gives them in the shell, and a
+  theme switch is followed exactly. The other styles are unchanged.
+
 ## 0.12.2
 
 Ready for Omarchy 4.6.2 and 4.6.3.

@@ -16,7 +16,7 @@ import { homedir } from "node:os"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const source = readFileSync(join(root, "style", "Palette.js"), "utf8").replace(/^\.pragma library\s*$/m, "")
 const Palette = {}
-vm.runInNewContext(source + "\nObject.assign(out, { STYLES, CUSTOM, TEXT_CONTRAST, MARK_CONTRAST, MAX_GLASS_ALPHA, compute, contrast, mix, lstar, worstSurface, nextStyle, normalizeStyle, isStyle, customAlpha })", { out: Palette })
+vm.runInNewContext(source + "\nObject.assign(out, { STYLES, CUSTOM, OMARCHY, TEXT_CONTRAST, MARK_CONTRAST, MAX_GLASS_ALPHA, compute, contrast, mix, lstar, worstSurface, nextStyle, normalizeStyle, isStyle, customAlpha })", { out: Palette })
 
 const table = process.argv.includes("--table")
 let failures = 0
@@ -203,12 +203,22 @@ for (const theme of themes) {
 check(Palette.normalizeStyle("nonsense") === "solid", "unknown style falls back to solid")
 let walk = "solid"
 const seen = []
-for (let i = 0; i < 3; i++) { seen.push(walk); walk = Palette.nextStyle(walk) }
-check(walk === "solid" && new Set(seen).size === 3, "cycling visits all three styles and comes back")
+for (let i = 0; i < 4; i++) { seen.push(walk); walk = Palette.nextStyle(walk) }
+check(walk === "solid" && new Set(seen).size === 4, "cycling visits all four styles and comes back")
 check(Palette.isStyle("custom") && Palette.normalizeStyle("custom") === "custom", "custom is a style")
-check(Palette.nextStyle("dark-glass", true) === "custom" && Palette.nextStyle("custom", true) === "solid", "with a custom colour, cycling takes in custom")
-check(Palette.nextStyle("custom") === "solid" && Palette.nextStyle("dark-glass") === "solid", "without one, it leaves custom for solid and never lands on it")
+check(Palette.nextStyle("dark-glass", true) === "omarchy" && Palette.nextStyle("omarchy", true) === "custom" && Palette.nextStyle("custom", true) === "solid", "with a custom colour, cycling takes in follow-omarchy and custom")
+check(Palette.nextStyle("custom") === "solid" && Palette.nextStyle("dark-glass") === "omarchy", "without one, cycling takes in follow-omarchy and leaves custom for solid, never landing on it")
+check(Palette.isStyle("omarchy") && Palette.normalizeStyle("omarchy") === "omarchy", "follow-omarchy is a style")
+{
+  // Follow Omarchy sets nothing of Liminal's own: whatever theme is active,
+  // its tint is that theme's bar colour and the shell keeps its own tokens.
+  const dark = Palette.compute("omarchy", { background: "#101315", foreground: "#cacccc", accent: "#88ccff", urgent: "#aa5555", bar: "#112233" }, {})
+  check(dark.style === "omarchy" && !dark.glass && Object.keys(dark.values).length === 0 && dark.adjusted.length === 0, "follow-omarchy: no colours of Liminal's own on a dark theme")
+  check(dark.tint === "#112233", "follow-omarchy: tint is the theme's bar colour")
+  const pale = Palette.compute("omarchy", { background: "#f2ede4", foreground: "#222222", accent: "#aa4422", urgent: "#aa2222" }, {})
+  check(pale.tint === "#f2ede4" && Object.keys(pale.values).length === 0, "follow-omarchy: without a bar colour it is the theme's background, on a pale theme too")
+}
 
 if (table) console.log("\ncolumns: solid, light glass, dark glass as tint@opacity text contrast (* = adjusted for readability)")
-console.log(failures === 0 ? `ok: ${themes.length} palettes x 3 styles, blurred and not; ${customChecks} custom looks` : `${failures} failure(s)`)
+console.log(failures === 0 ? `ok: ${themes.length} palettes x 3 styles and follow-omarchy, blurred and not; ${customChecks} custom looks` : `${failures} failure(s)`)
 process.exit(failures === 0 ? 0 : 1)

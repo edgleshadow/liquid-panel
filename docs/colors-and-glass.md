@@ -14,6 +14,12 @@ them again whenever the theme changes.
 | Light glass | The lightest of the theme's bar, background and foreground, lightened if needed | Dark |
 | Dark glass | The darkest of the three, darkened if needed | Light |
 | Custom | The color you chose | Dark or light, whichever contrasts more |
+| Follow Omarchy | Omarchy's own shell theme colors, left as they are | The theme's foreground |
+
+Follow Omarchy sets no colours at all: the bar, popups, notifications,
+menu, prompts and lock screen keep the opacities their theme gives them in
+the shell too, and Liminal asks Hyprland for no blur beyond what the theme
+already has.
 
 Glass lets the desktop show through, so text has to stay readable over
 whatever is behind it. Liminal works out the contrast against the worst case (a

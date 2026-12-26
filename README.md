@@ -2,8 +2,8 @@
 
 A seamless frame around the screen for the Omarchy shell. The bar sits on the
 frame's top edge, controls slide out of it when you hover, and the whole
-thing is **solid**, **light glass**, **dark glass** or a **color of your
-own**. The colors come from whatever theme is active, and the text color is
+thing is **solid**, **light glass**, **dark glass**, **following Omarchy**
+or a **color of your own**. The colors come from whatever theme is active, and the text color is
 picked so it stays readable on each. Custom is a color you choose in place of
 the theme's, solid or as glass as see-through as you like, with the ones you
 like kept as favorites.
@@ -128,6 +128,10 @@ Open the Omarchy menu and go to **Appearance > Liminal**. Pick Solid, Light
 Glass or Dark Glass; the current one has a check mark. The change is immediate
 and is remembered.
 
+**Follow Omarchy**, in the same menu, leaves Liminal's own colours out: the
+frame and everything drawn with it keep the colours and opacities the active
+theme gives them in the shell, so changing theme is followed exactly.
+
 **Custom**, in the same menu, is the frame in a color you choose rather than
 the theme's:
 
@@ -167,9 +171,9 @@ From a terminal or a keybinding:
 
 | Command | Does |
 | --- | --- |
-| `omarchy-shell liminal get` | Prints the style: `solid`, `light-glass`, `dark-glass` or `custom` |
+| `omarchy-shell liminal get` | Prints the style: `solid`, `light-glass`, `dark-glass`, `omarchy` or `custom` |
 | `omarchy-shell liminal set <style>` | Switches to it |
-| `omarchy-shell liminal cycle` | Switches to the next one. Custom is in the round once it has a color |
+| `omarchy-shell liminal cycle` | Switches to the next one. Follow Omarchy is always in the round; Custom once it has a color |
 | `omarchy-shell liminal menu` | Opens the choices as a prompt |
 | `omarchy-shell liminal color` | Prints the custom color, or nothing before one is chosen |
 | `omarchy-shell liminal setColor <hex>` | Sets it and switches to Custom |
@@ -243,7 +247,7 @@ are optional:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `style` | "solid" | `"solid"`, `"light-glass"`, `"dark-glass"` or `"custom"`. The menu sets it |
+| `style` | "solid" | `"solid"`, `"light-glass"`, `"dark-glass"`, `"omarchy"` (Follow Omarchy) or `"custom"`. The menu sets it |
 | `custom` | none | The Custom style's look: `{ "color": "#dedacf", "glass": true, "opacity": 0.7 }`. `glass` and `opacity` are optional. The menu sets it |
 | `favorites` | none | Custom looks kept as favorites: a list of the same, up to twelve. The menu sets it |
 | `solidOnBattery` | false | Solid while on battery. The menu sets it |

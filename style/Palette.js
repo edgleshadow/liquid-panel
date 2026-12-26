@@ -2,14 +2,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 // Liminal's colours: from the active theme's palette to the shell's surface
-// tokens, for one of three styles, or for a colour of the user's own. Pure
+// tokens, for one of three styles, for following Omarchy, or for a colour of
+// the user's own. Pure
 // functions on "#rrggbb" strings, with no Qt in them, so
 // tests/palette.test.mjs can run the same file under node.
 
-// The three that follow the theme, and the one that does not: Custom takes
-// its colour, and whether it is glass, from the user (style/Custom.js).
+// The three that follow the theme, the one that follows Omarchy itself, and
+// the one that does not: Custom takes its colour, and whether it is glass,
+// from the user (style/Custom.js). Follow Omarchy adds no colours of its
+// own: the shell's theme tokens stand as the active theme left them.
 var STYLES = ["solid", "light-glass", "dark-glass"]
 var CUSTOM = "custom"
+var OMARCHY = "omarchy"
 var DEFAULT_STYLE = "solid"
 
 // How see-through each glass is before the readability check, per surface.
@@ -79,17 +83,19 @@ var IGNORE_ALPHA_FRAME = 0.3
 var IGNORE_ALPHA_CARD = 0.55
 
 function isStyle(style) {
-  return STYLES.indexOf(String(style)) !== -1 || String(style) === CUSTOM
+  return STYLES.indexOf(String(style)) !== -1 || String(style) === CUSTOM || String(style) === OMARCHY
 }
 
 function normalizeStyle(style) {
   return isStyle(style) ? String(style) : DEFAULT_STYLE
 }
 
-// The style after this one. Custom is in the round only when asked for:
-// before the user has picked a colour it would look the same as solid.
+// The style after this one. Follow Omarchy is always in the round; Custom
+// only when asked for, since before the user has picked a colour it would
+// look the same as solid.
 function nextStyle(style, withCustom) {
-  var round = withCustom ? STYLES.concat([CUSTOM]) : STYLES
+  var round = STYLES.concat([OMARCHY])
+  if (withCustom) round.push(CUSTOM)
   return round[(round.indexOf(normalizeStyle(style)) + 1) % round.length]
 }
 
@@ -252,7 +258,9 @@ function inkContrast(ink, tint, alpha, light) {
 //
 // Returns { style, tint, ink, light, glass, alpha: {frame, card, prompt, lock,
 // tooltip, popup}, contrast, adjusted, values } where values is the flat
-// "section.key" → string dictionary the shell's theme layer takes.
+// "section.key" → string dictionary the shell's theme layer takes. Follow
+// Omarchy (OMARCHY) returns no values at all: the theme's own tokens stand,
+// and its tint and ink only say what the theme's bar looks like.
 function compute(style, theme, options) {
   style = normalizeStyle(style)
   var custom = style === CUSTOM
@@ -265,6 +273,27 @@ function compute(style, theme, options) {
   }
   palette.bar = validColor(theme && theme.bar, palette.background)
   var blur = !(options && options.blur === false)
+
+  // Follow Omarchy: every surface keeps the colour and opacity the active
+  // theme gives it in the shell, and a theme switch is followed by the
+  // shell itself, so there is nothing to work out and nothing to adjust.
+  // The alphas are Liminal's own (none imposed), not the theme's.
+  if (style === OMARCHY) {
+    var followed = inkFor(palette.bar, palette)
+    return {
+      style: style,
+      tint: palette.bar,
+      ink: followed.ink,
+      light: followed.light,
+      glass: false,
+      alpha: { frame: 1, card: 1, prompt: 1, lock: 1, tooltip: 1, popup: 1 },
+      contrast: round2(contrast(followed.ink, palette.bar)),
+      accent: palette.accent,
+      urgent: palette.urgent,
+      adjusted: [],
+      values: {}
+    }
+  }
 
   var tint = custom ? validColor(look.color, palette.bar) : baseTint(style, palette)
   var picked = inkFor(tint, palette)

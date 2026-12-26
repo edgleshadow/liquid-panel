@@ -216,7 +216,7 @@ shot() { call harness shot "$1" >/dev/null; settle 0.4; }
 settle 1
 check "starts solid" "$(call liminal get)" "solid"
 check "no custom colour yet" "$(call liminal color)" ""
-check "cycling leaves custom out until it has a colour" "$(call liminal cycle; call liminal cycle; call liminal cycle)" $'light-glass\ndark-glass\nsolid'
+check "cycling leaves custom out until it has a colour" "$(call liminal cycle; call liminal cycle; call liminal cycle; call liminal cycle)" $'light-glass\ndark-glass\nomarchy\nsolid'
 settle
 theme_bar=$(token background)
 shot 1-solid
@@ -306,9 +306,12 @@ check "the setting is still what was asked for" "$(call liminal opacity)" "0.4"
 shot 5-custom-red-glass
 
 # Back among the other styles.
-check "with a colour, cycling takes in custom" "$(call liminal set dark-glass; call liminal cycle; call liminal cycle)" $'ok\ncustom\nsolid'
+check "with a colour, cycling takes in custom" "$(call liminal set dark-glass; call liminal cycle; call liminal cycle; call liminal cycle)" $'ok\nomarchy\ncustom\nsolid'
 settle
 check "solid is the theme's own colour again" "$(token background) $(token style)" "$theme_bar solid"
+check "follow-omarchy is in use" "$(call liminal set omarchy; settle; call liminal get)" $'ok\nomarchy'
+check "and it hands the shell no bar colour of its own" "$(token background) $(token style)" "null omarchy"
+check "and asks Hyprland for no blur" "$(tail -n1 "$work/hyprctl.log")" "off"
 check "the custom look is kept for next time" "$(settings | jq -c .custom)" '{"color":"#ff0000","glass":true,"opacity":0.4}'
 call liminal removeFavorite 0 >/dev/null
 call liminal set custom >/dev/null
