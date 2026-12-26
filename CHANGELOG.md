@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0
+
+- **An Edit button on the bar.** Click it and the widgets unlock: they get
+  an outline, their clicks do nothing, and dragging one along the bar puts
+  it in its new place in `bar.layout`, another group or section included.
+  Click it again to lock. Dragging a widget off the bar does not remove
+  it. Turn it off with the `edit` setting, like the VPN button and the
+  camera mark. (In this fork, on top of 0.13.0's Follow Omarchy.)
+
 ## 0.13.0
 
 - **Follow Omarchy**, a new style in Appearance > Liminal: Liminal adds no

@@ -59,6 +59,8 @@ QtObject {
   readonly property bool camera: flag("camera", true)
   // The frame's own VPN button on the bar.
   readonly property bool vpn: flag("vpn", true)
+  // The frame's own Edit button on the bar, unlocking widgets for dragging.
+  readonly property bool edit: flag("edit", true)
   // What a click on it runs. Empty: NordVPN, Tailscale or NetworkManager.
   readonly property string vpnToggle: string("vpnToggle", "")
 

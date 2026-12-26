@@ -7,14 +7,17 @@
 // built-in bar's root is. Adapted from Omarchy 4.6.3 (MIT: see
 // LICENSE.omarchy).
 //
-// It holds no layout engine: no dragging widgets along the bar or the bar to
-// another edge. The layout is read from shell.json's bar.layout, the edge
-// from the frame's own settings.
+// It holds no layout engine beyond the Edit button's: no dragging the bar
+// to another edge. The layout is read from shell.json's bar.layout, the edge
+// from the frame's own settings. While editing (the Edit button, below),
+// widgets can be dragged along the bar instead, their new place written
+// back to that layout (bar/Layout.js says how an entry moves).
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.Commons
 import qs.Commons as Commons
+import "Layout.js" as Layout
 
 Item {
   id: api
@@ -220,7 +223,108 @@ Item {
     return found.length > 0 ? found[0].item : null
   }
 
-  // --- clicks forwarded from an open panel -------------------------------
+  // --- editing: dragging widgets along the bar ---------------------------
+//
+// The Edit button (bar/EditButton.qml) turns this on: widgets unlock, their
+// clicks do nothing, and one dragged to a new place is written into
+// shell.json's bar.layout there (mutateShellConfig, as the frame's own
+// settings are written). Off again, the bar is as it was. The frame's own
+// buttons and the tray drawer's widgets stay out of it: they are not in the
+// layout to move, or not on the bar to drag.
+
+property bool editing: false
+property var dragSource: null
+property var dragTargetSlot: null
+property bool dragInsertAfter: false
+
+function setEditing(on) {
+  if (api.editing === on) return
+  api.editing = on
+  api.cancelWidgetDrag()
+  if (on) {
+    api.closePopouts()
+    api.clearTooltip()
+  }
+}
+
+function toggleEditing() {
+  api.setEditing(!api.editing)
+}
+
+function isDraggableSlot(slot) {
+  return !!slot && slot.shown && !!slot.region && slot.region !== "tray"
+    && slot.moduleName !== "liminal.vpn" && slot.moduleName !== "liminal.camera" && slot.moduleName !== "liminal.edit"
+}
+
+function beginWidgetDrag(slot) {
+  if (slot.item && slot.item.opened === true && typeof slot.item.close === "function") slot.item.close()
+  api.dragSource = slot
+  api.dragTargetSlot = slot
+  api.dragInsertAfter = false
+}
+
+function dragTargetAt(x, y, source) {
+  var horizontal = !api.vertical
+  var centres = []
+  var candidates = []
+  for (var i = 0; i < api.slots.length; i++) {
+    var slot = api.slots[i]
+    if (!api.isDraggableSlot(slot) || slot.screenName !== source.screenName) continue
+    var centre = slot.mapToItem(null, slot.width / 2, slot.height / 2)
+    var across = horizontal ? Math.abs(y - centre.y) : Math.abs(x - centre.x)
+    var acrossLimit = (horizontal ? slot.height : slot.width) + Style.space(6)
+    if (across > acrossLimit) continue
+    centres.push(horizontal ? centre.x : centre.y)
+    candidates.push(slot)
+  }
+  var found = Layout.nearest(centres, horizontal ? x : y)
+  return found ? { slot: candidates[found.index], after: found.after } : null
+}
+
+function moveWidgetDrag(slot, x, y) {
+  if (api.dragSource !== slot) return
+  var target = api.dragTargetAt(x, y, slot)
+  api.dragTargetSlot = target ? target.slot : null
+  api.dragInsertAfter = target ? target.after : false
+}
+
+function cancelWidgetDrag() {
+  api.dragSource = null
+  api.dragTargetSlot = null
+  api.dragInsertAfter = false
+}
+
+// Which of its id's entries in its region a slot is, counting every slot of
+// that id there on its screen, shown or not: the layout holds hidden
+// widgets too, and their places count.
+function occurrenceOfSlot(slot) {
+  var occurrence = 0
+  for (var i = 0; i < api.slots.length; i++) {
+    var other = api.slots[i]
+    if (other && other !== slot && other.region === slot.region && other.moduleName === slot.moduleName
+      && other.screenName === slot.screenName && other.order < slot.order) occurrence++
+  }
+  return occurrence
+}
+
+function dropWidgetDrag(slot) {
+  var source = api.dragSource
+  var target = api.dragTargetSlot
+  var after = api.dragInsertAfter
+  api.cancelWidgetDrag()
+  if (!source || source !== slot || !target || target === source) return
+  if (!api.shell || typeof api.shell.mutateShellConfig !== "function") return
+  var moved = Layout.move(api.layoutConfig, source.region, source.moduleName, api.occurrenceOfSlot(source),
+    target.region, target.moduleName, api.occurrenceOfSlot(target), after)
+  if (!moved) return
+  api.shell.mutateShellConfig(function(config) {
+    if (!config || typeof config !== "object" || !config.bar || typeof config.bar !== "object" || config.bar === null) return
+    if (!config.bar.layout || typeof config.bar.layout !== "object" || Array.isArray(config.bar.layout)) config.bar.layout = {}
+    for (var region in moved) config.bar.layout[region] = moved[region]
+  })
+}
+
+// --- clicks forwarded from an open panel -------------------------------
 
   // A KeyboardPanel covers the screen while it is open and hands presses on
   // the bar's strip to the button under them, found in this list.
@@ -428,7 +532,7 @@ Item {
   property string widgetTipText: ""
   property var hoveredSlot: null
 
-  readonly property var wantedTipTarget: activePopout ? null : (widgetTipTarget || (hoveredSlot && hoveredSlot.label ? hoveredSlot : null))
+  readonly property var wantedTipTarget: editing || activePopout ? null : (widgetTipTarget || (hoveredSlot && hoveredSlot.label ? hoveredSlot : null))
   readonly property string wantedTipText: !wantedTipTarget ? "" : (widgetTipTarget ? widgetTipText : hoveredSlot.label)
 
   property var tooltipTarget: null

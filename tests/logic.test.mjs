@@ -2,9 +2,10 @@
 //
 // Runs the plugin's small pieces of plain logic under node, outside the
 // shell: where settings are stored (style/Settings.js), the rows added to
-// the Omarchy menu and the script that writes them (style/MenuEntry.js), and
-// the Lua sent to Hyprland (style/Hypr.js), which is run for real against a
-// stand-in for Hyprland's `hl` when a `lua` is installed.
+// the Omarchy menu and the script that writes them (style/MenuEntry.js),
+// moving a widget in the bar layout (bar/Layout.js), and the Lua sent to
+// Hyprland (style/Hypr.js), which is run for real against a stand-in for
+// Hyprland's `hl` when a `lua` is installed.
 //
 //   node tests/logic.test.mjs
 
@@ -554,6 +555,37 @@ const Launcher = load("overlays/Launcher.js", ["fresh", "report", "unheard", "fo
   same([Clock.isoWeek(2026, 11, 23), Clock.isoWeek(2027, 0, 1), Clock.isoWeek(2026, 0, 5), Clock.isoWeek(2024, 11, 30)], ["52", "53", "02", "01"], "ISO weeks")
   same(Clock.withWeek("d MMMM 'W'ww yyyy", "52"), "d MMMM 'W'52 yyyy", "the week goes in as digits, which Qt leaves alone")
   same(Clock.withWeek("dddd 'www'", "52"), "dddd 'www'", "a quoted ww is not the week")
+}
+
+// ------------------------------------------------------------------- layout
+
+const Layout = load("bar/Layout.js", ["entryId", "indexOfOccurrence", "move", "nearest"])
+{
+  check(Layout.entryId("omarchy.audio") === "omarchy.audio" && Layout.entryId({ id: "omarchy.audio", format: "x" }) === "omarchy.audio"
+    && Layout.entryId({}) === "" && Layout.entryId(null) === "", "layout: an entry's id, from a string or an object")
+  check(Layout.indexOfOccurrence(["a", { id: "a" }, "b", "a"], "a", 2) === 3 && Layout.indexOfOccurrence(["a"], "a", 1) === -1, "layout: the nth entry of an id in a list")
+
+  const base = { right: ["a", "b", "c", "d"], left: ["x"] }
+  same(Layout.move(base, "right", "a", 0, "right", "c", 0, true), { right: ["b", "c", "a", "d"] }, "layout: moved forwards, after its target")
+  same(Layout.move(base, "right", "d", 0, "right", "b", 0, false), { right: ["a", "d", "b", "c"] }, "layout: moved backwards, before its target")
+  same(base, { right: ["a", "b", "c", "d"], left: ["x"] }, "layout: the layout handed in is left alone")
+  same(Layout.move(base, "left", "x", 0, "right", "b", 0, true), { left: [], right: ["a", "b", "x", "c", "d"] }, "layout: moved between sections")
+  same(Layout.move(base, "right", "b", 0, "left", "x", 0, false), { right: ["a", "c", "d"], left: ["b", "x"] }, "layout: moved to the start of another section")
+
+  const withSettings = { right: [{ id: "a" }, { id: "a", tag: 2 }, "b"] }
+  same(Layout.move(withSettings, "right", "a", 1, "right", "b", 0, false), { right: [{ id: "a" }, { id: "a", tag: 2 }, "b"] }, "layout: the second of two alike ids is the one that moves, settings and all")
+  same(Layout.move({ right: ["a", { id: "a", tag: 2 }, "b"] }, "right", "a", 1, "right", "a", 0, false), { right: [{ id: "a", tag: 2 }, "a", "b"] }, "layout: moved before its own id's earlier entry")
+
+  check(Layout.move(base, "right", "a", 0, "right", "a", 0, true) === null, "layout: landing back on itself is no move")
+  check(Layout.move(base, "right", "zz", 0, "right", "a", 0, true) === null, "layout: a widget that is not there does not move")
+  check(Layout.move(null, "right", "a", 0, "right", "b", 0, true) === null, "layout: no layout, no move")
+  check(Layout.move({ left: [] }, "left", "a", 0, "right", "b", 0, true) === null, "layout: an empty source section changes nothing")
+
+  same(Layout.nearest([10, 30, 50], 26), { index: 1, after: false }, "layout: nearest centre, before it")
+  same(Layout.nearest([10, 30, 50], 31), { index: 1, after: true }, "layout: nearest centre, past it")
+  same(Layout.nearest([10, 30, 50], -5), { index: 0, after: false }, "layout: before the first centre")
+  same(Layout.nearest([10, 30, 50], 99), { index: 2, after: true }, "layout: past the last centre")
+  check(Layout.nearest([], 10) === null, "layout: no centres, no landing place")
 }
 
 if (failures) {

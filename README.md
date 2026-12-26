@@ -212,7 +212,7 @@ names, as Omarchy's own bar does, so `omarchy bar put`, `omarchy bar move` and
 | `tray` | inside the tray's drawer | inside the tray's drawer |
 
 Widgets sit directly on the frame's surface, in groups with a gap between
-them. The frame adds three things of its own:
+them. The frame adds a few things of its own:
 
 - **VPN button** (`liminal.vpn`). Lit while a VPN interface is up. Left click
   toggles the VPN: the `vpnToggle` command from the settings below if you set
@@ -220,12 +220,20 @@ them. The frame adds three things of its own:
   is installed. Right click opens the network panel.
 - **Camera in use** (`liminal.camera`). A camera in the alert color while any
   program has a camera open.
+- **Edit button** (`liminal.edit`). Click it to unlock the bar: widgets get
+  an outline, their clicks do nothing, and dragging one along the bar puts
+  it in its new place in `bar.layout` (another group, even another
+  section), shown by a ghost that follows the pointer and a mark where it
+  would land. Click Edit again to lock. Dragging a widget off the bar does
+  not remove it, and the widgets inside the tray's drawer and the frame's
+  own VPN, camera and Edit buttons do not move.
 - **Battery percentage** beside the power widget.
 
-Both widgets are placed automatically; name `liminal.vpn` or `liminal.camera`
-in `bar.layout` to place them yourself, or turn them off in the settings.
+The VPN button, camera mark and Edit button are placed automatically; name
+`liminal.vpn`, `liminal.camera` or `liminal.edit` in `bar.layout` to place
+them yourself, or turn them off in the settings.
 
-Not carried over from Omarchy's bar: dragging widgets along the bar or off it,
+Not carried over from Omarchy's bar: dragging widgets off the bar,
 dragging the bar to another edge, `omarchy bar position` (the frame's bar is
 on the top or the left edge; set `edge` in the settings below), and the bar's
 Clear, Glassy and Opaque backgrounds (the style replaces them). A fullscreen window folds the frame
@@ -268,6 +276,7 @@ are optional:
 | `vpn` | true | Show the VPN button |
 | `vpnToggle` | "" | Shell command a click on the VPN button runs |
 | `camera` | true | Show the camera-in-use mark |
+| `edit` | true | Show the Edit button, which unlocks the widgets for dragging |
 
 ### Windows flush to the frame
 
