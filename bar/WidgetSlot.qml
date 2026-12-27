@@ -13,6 +13,7 @@
 import QtQuick
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import "../components"
 
 Item {
@@ -260,8 +261,11 @@ Item {
 
     anchors.fill: parent
     enabled: slot.draggable
+    // A disabled MouseArea still applies its cursorShape, so without this
+    // the slot showed a draggable hand even with editing off.
+    visible: slot.draggable
     acceptedButtons: Qt.LeftButton
-    cursorShape: slot.dragActive ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+    cursorShape: slot.draggable ? (slot.dragActive ? Qt.ClosedHandCursor : Qt.OpenHandCursor) : Qt.ArrowCursor
     z: 100
 
     onPressed: function(mouse) {

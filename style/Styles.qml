@@ -573,7 +573,7 @@ Item {
       if (value !== "on" && value !== "off" && value !== "toggle") return "one of: on, off, toggle"
       if (root.barApi && typeof root.barApi.setEditing === "function")
         root.barApi.setEditing(value === "toggle" ? !root.barApi.editing : value === "on")
-      return root.editing()
+      return root.barApi && root.barApi.editing ? "on" : "off"
     }
 
     // Solid while on battery: "on" or "off".
