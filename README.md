@@ -1,4 +1,4 @@
-# Liminal
+# Liquid Panel
 
 A seamless frame around the screen for the Omarchy shell. The bar sits on the
 frame's top edge, controls slide out of it when you hover, and the whole

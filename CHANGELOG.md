@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.2
+
+- **Renamed to Liquid Panel.** The plugin, its companions and the
+  Appearance menu heading now carry the new name. The plugin id, the
+  `liminal` IPC commands and the settings are unchanged. (In this fork,
+  on top of 0.14.1.)
+
 ## 0.14.1
 
 - **Edit moved off the bar into the menu.** The Edit button that sat at the

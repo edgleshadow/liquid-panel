@@ -121,7 +121,7 @@ function run(file, blockText) {
   return spawnSync(argv[0], argv.slice(1), { encoding: "utf8" })
 }
 {
-  const plain = { title: "Liminal", solid: "Solid", lightGlass: "Light Glass", darkGlass: "Dark Glass", omarchy: "Follow Omarchy", edit: "Edit", battery: "Solid on Battery", update: "Update Automatically", lock: "Lock Screen",
+  const plain = { title: "Liquid Panel", solid: "Solid", lightGlass: "Light Glass", darkGlass: "Dark Glass", omarchy: "Follow Omarchy", edit: "Edit", battery: "Solid on Battery", update: "Update Automatically", lock: "Lock Screen",
     custom: "Custom", use: "Use Custom Color", pick: "Pick Color from Screen", enter: "Enter Color", glass: "Glass", opacity: "Glass Opacity", save: "Save as Favorite", remove: "Remove Favorite" }
   // A translation is free to hold anything.
   const awkward = { title: 'Lim"inal $(touch ' + join(work, "pwned") + ')', solid: "So`lid`", lightGlass: "Light\\Glass", darkGlass: "Dark\nGlass", omarchy: "Fol`low $(id)", edit: "Ed`it $(id)", battery: "' ; rm -rf ~ ; '", update: "$(id) `id` \\ \"", lock: "$(omarchy-shell lock lock) `id`",
