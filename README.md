@@ -49,7 +49,7 @@ Liminal works with any theme. The preview shows it on
 [Rainy Glass](https://github.com/broken-branch/omarchy-rainy-glass-theme),
 then on Omarchy's Tokyo Night and Rose Pine.
 
-This copy is [edgleshadow's fork](https://github.com/edgleshadow/liminal) of
+This copy is [edgleshadow's fork](https://github.com/edgleshadow/liquid-panel) of
 [broken-branch/liminal](https://github.com/broken-branch/liminal), adding the
 Follow Omarchy style and the menu's Edit row (see [Changelog](CHANGELOG.md)).
 Installing or updating from the URL below keeps you on this fork.
@@ -57,10 +57,10 @@ Installing or updating from the URL below keeps you on this fork.
 ## Install
 
 Needs Omarchy 4.6 or later, from
-[github.com/edgleshadow/liminal](https://github.com/edgleshadow/liminal):
+[github.com/edgleshadow/liquid-panel](https://github.com/edgleshadow/liquid-panel):
 
 ```bash
-omarchy plugin add https://github.com/edgleshadow/liminal --enable
+omarchy plugin add https://github.com/edgleshadow/liquid-panel --enable
 ```
 
 Enabling it makes it the bar. It starts in **solid**. In its first few
@@ -545,7 +545,7 @@ then on treated as yours.
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/edgleshadow/liminal/issues) with your
+Open an [issue](https://github.com/edgleshadow/liquid-panel/issues) with your
 Omarchy version (`omarchy version`), the output of
 `omarchy-shell liminal status`, and any lines that mention `liminal` in the
 shell's log (`journalctl --user -b -t omarchy-shell | grep -i liminal`). To get back to
