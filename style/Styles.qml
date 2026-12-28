@@ -68,6 +68,32 @@ Item {
   // bundle/sync.sh has it stand in for Omarchy's own. Off unless turned on.
   property bool lockScreen: false
 
+  // The frame border's thickness in pixels: `border` in the settings (the
+  // older `thickness` still reads, in config/Config.qml, when `border` is
+  // unset). The Border row in the menu offers the widths below; `setBorder`
+  // takes any whole number from 1 to 64.
+  property int border: 10
+  readonly property var borderChoices: [1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64]
+
+  function parseBorder(value) {
+    var n = typeof value === "number" ? value : /^\s*\d+\s*$/.test(String(value)) ? Number(value) : NaN
+    if (!isFinite(n)) return NaN
+    n = Math.round(n)
+    return n >= 1 && n <= 64 ? n : NaN
+  }
+
+  function borderLabel(px) {
+    return Commons.I18n.formatNumber(px) + "px"
+  }
+
+  function setBorder(value) {
+    var px = root.parseBorder(value)
+    if (isNaN(px)) return false
+    root.border = px
+    root.save("border", px, 10)
+    return true
+  }
+
   // The Custom style's look, { color, glass, opacity }, and the looks kept
   // as favourites: `custom` and `favorites` in the settings (Custom.js).
   property var custom: Custom.normalize(null)
@@ -186,6 +212,9 @@ Item {
     var favorites = Custom.normalizeFavorites(settings.favorites)
     if (JSON.stringify(favorites) !== JSON.stringify(root.favorites)) root.favorites = favorites
     root.style = Palette.normalizeStyle(settings.style)
+    var border = root.parseBorder(settings.border)
+    if (isNaN(border)) border = root.parseBorder(settings.thickness)
+    if (!isNaN(border) && border !== root.border) root.border = border
   }
 
   onSourceChanged: root.readSettings()
@@ -368,6 +397,20 @@ Item {
   }
 
   // The rows are numbered, so two favourites that read alike are still two.
+  // The Border row's choices: the widths offered, with the one in use
+  // selected. A width between two choices is set with `setBorder`, and the
+  // row's label still says what is on screen.
+  function askBorder() {
+    var options = []
+    var selected = []
+    for (var i = 0; i < root.borderChoices.length; i++) {
+      var label = root.borderLabel(root.borderChoices[i])
+      options.push(label)
+      if (root.borderChoices[i] === root.border) selected = ["--selected", label]
+    }
+    root.ask("border", ["omarchy-menu-select", strings.t("menu.borderPrompt")].concat(options).concat(["--"]).concat(selected))
+  }
+
   function askRemove() {
     if (!root.favorites.length) return
     var options = []
@@ -392,6 +435,9 @@ Item {
       } else if (kind === "opacity") {
         for (var i = 0; i < Custom.OPACITY_CHOICES.length; i++)
           if (root.percentLabel(Custom.OPACITY_CHOICES[i] / 100) === answer) root.setCustomOpacity(String(Custom.OPACITY_CHOICES[i]))
+      } else if (kind === "border") {
+        for (var b = 0; b < root.borderChoices.length; b++)
+          if (root.borderLabel(root.borderChoices[b]) === answer) root.setBorder(root.borderChoices[b])
       } else if (kind === "remove") {
         var number = answer.split("\t").pop()
         for (var f = 0; f < root.favorites.length; f++)
@@ -461,6 +507,7 @@ Item {
       battery: strings.t("menu.battery"),
       update: strings.t("menu.update"),
       lock: strings.t("menu.lock"),
+      border: strings.t("menu.borderNow").arg(Commons.I18n.formatNumber(root.border)),
       edit: strings.t("edit.button"),
       custom: root.styleLabel(Palette.CUSTOM),
       use: strings.t("custom.use"),
@@ -614,6 +661,21 @@ Item {
       return on ? "on" : "off"
     }
 
+    // The frame border's thickness in pixels, 1 to 64: `border` in the
+    // settings, or the older `thickness` while `border` is unset.
+    function border(): string {
+      return String(root.border)
+    }
+
+    function setBorder(value: string): string {
+      return root.setBorder(value) ? String(root.border) : "a number from 1 to 64, in pixels"
+    }
+
+    function borderMenu(): string {
+      root.askBorder()
+      return "ok"
+    }
+
     // The Custom style's colour, "#rrggbb", or nothing before one is picked.
     function color(): string {
       return root.custom.color
@@ -705,6 +767,7 @@ Item {
         onBattery: root.onBattery,
         autoUpdate: root.autoUpdate,
         lockScreen: root.lockScreen,
+        border: root.border,
         custom: root.custom,
         supported: root.supported,
         blur: root.blurAvailable,

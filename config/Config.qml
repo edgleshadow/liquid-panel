@@ -5,7 +5,11 @@
 // can be overridden from the `liminal` object of shell.json's `bar` subtree,
 // which the shell hands the active bar as barConfig:
 //
-//   "bar": { "id": "io.github.broken-branch.liminal", "liminal": { "thickness": 12 } }
+//   "bar": { "id": "io.github.broken-branch.liminal", "liminal": { "border": 12 } }
+//
+// `border` is the frame's border: the width of the frame on every edge but
+// the bar's. `thickness` is its older name and still works when `border` is
+// not set; while `border` is there it is the one that counts.
 import QtQuick
 
 QtObject {
@@ -37,8 +41,11 @@ QtObject {
   // The edge the bar is on: "top" or "left".
   readonly property string edge: string("edge", "top") === "left" ? "left" : "top"
   readonly property bool horizontal: edge !== "left"
-  // Width of the frame on the edges the bar is not on.
-  readonly property real thickness: number("thickness", 10, 1, 64)
+  // Width of the frame's border, on the edges the bar is not on. Set through
+  // the Border row in the Liquid Panel menu (or `liminal setBorder`); unset
+  // here means the older `thickness` setting, or the default of 10.
+  readonly property real border: number("border", -1, 1, 64)
+  readonly property real thickness: border >= 1 ? border : number("thickness", 10, 1, 64)
   // Radius of the frame's inner corners.
   readonly property real rounding: number("rounding", 25, 0, 200)
   // Blend radius where shapes meet: the fillet between a popout and the frame.

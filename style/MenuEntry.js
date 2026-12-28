@@ -17,7 +17,7 @@ function row(id, fields) {
   return "  " + JSON.stringify(id) + ": " + JSON.stringify(fields) + ","
 }
 
-// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, custom, use,
+// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, border, custom, use,
 // pick, enter, glass, opacity, save, remove }, already translated. The menu shows
 // a row's label and nothing else of it, so the colour and opacity in use are
 // part of the enter and opacity labels.
@@ -100,6 +100,13 @@ function block(labels, favorites) {
       label: labels.lock,
       checked: '[[ $(omarchy-shell liminal lockScreen 2>/dev/null) == "on" ]]',
       action: "omarchy-shell -q liminal setLockScreen toggle"
+    }),
+    // The frame border's thickness: the row opens the choices, the way the
+    // glass opacity row does, and the width in use is in its label.
+    row("appearance.liminal.border", {
+      icon: "\u{F00C7}",
+      label: labels.border,
+      action: "omarchy-shell -q liminal borderMenu"
     }),
     "  " + END
   )

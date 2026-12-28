@@ -209,6 +209,9 @@ From a terminal or a keybinding:
 | `omarchy-shell liminal setBattery on\|off\|toggle` | Changes it |
 | `omarchy-shell liminal autoUpdate` | Prints `on` or `off` for Update Automatically |
 | `omarchy-shell liminal setAutoUpdate on\|off\|toggle` | Changes it |
+| `omarchy-shell liminal border` | Prints the frame border's thickness in pixels |
+| `omarchy-shell liminal setBorder <px>` | Sets it, 1 to 64 |
+| `omarchy-shell liminal borderMenu` | Opens the Border choices as a prompt |
 | `omarchy-shell liminal status` | Prints the colors, opacities and contrast in use, as JSON |
 
 A keybinding, in `~/.config/hypr/bindings.lua`:
@@ -273,7 +276,8 @@ are optional:
 | `autoUpdate` | false | Update Liminal after each Omarchy system update. The menu sets it |
 | `lockScreen` | false | Liminal's lock screen in place of Omarchy's own, on an Omarchy release it is known to work with. The menu sets it |
 | `edge` | "top" | The edge the bar is on: `"top"` or `"left"` |
-| `thickness` | 10 | Frame width on the edges the bar is not on, 1 to 64 |
+| `border` | 10 | Thickness of the frame's border on the edges the bar is not on, 1 to 64. The Border row in the Liquid Panel menu sets it. While it is set it counts instead of `thickness` |
+| `thickness` | 10 | The border's older name: frame width on the edges the bar is not on, 1 to 64, used while `border` is unset |
 | `rounding` | 25 | Radius of the frame's inner corners, 0 to 200 |
 | `smoothing` | 20 | Blend radius where a popout meets the frame, 1 to 100 |
 | `barInnerHeight` | 22 | A top bar's content height, 16 to 200; the bar adds 2 px above and below |
