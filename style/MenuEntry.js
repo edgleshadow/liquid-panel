@@ -17,7 +17,7 @@ function row(id, fields) {
   return "  " + JSON.stringify(id) + ": " + JSON.stringify(fields) + ","
 }
 
-// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, border, custom, use,
+// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, border, cornerRadius, custom, use,
 // pick, enter, glass, opacity, save, remove }, already translated. The menu shows
 // a row's label and nothing else of it, so the colour and opacity in use are
 // part of the enter and opacity labels.
@@ -107,6 +107,13 @@ function block(labels, favorites) {
       icon: "\u{F00C7}",
       label: labels.border,
       action: "omarchy-shell -q liminal borderMenu"
+    }),
+    // The frame border's corner radius: like the border row, it opens the
+    // choices and its label says the radius in use.
+    row("appearance.liminal.corner-radius", {
+      icon: "\u{F0607}",
+      label: labels.cornerRadius,
+      action: "omarchy-shell -q liminal cornerRadiusMenu"
     }),
     "  " + END
   )

@@ -212,6 +212,9 @@ From a terminal or a keybinding:
 | `omarchy-shell liminal border` | Prints the frame border's thickness in pixels |
 | `omarchy-shell liminal setBorder <px>` | Sets it, 1 to 64 |
 | `omarchy-shell liminal borderMenu` | Opens the Border choices as a prompt |
+| `omarchy-shell liminal cornerRadius` | Prints the frame border's corner radius in pixels |
+| `omarchy-shell liminal setCornerRadius <px>` | Sets it, 0 to 200; 0 is square corners |
+| `omarchy-shell liminal cornerRadiusMenu` | Opens the Corner Radius choices as a prompt |
 | `omarchy-shell liminal status` | Prints the colors, opacities and contrast in use, as JSON |
 
 A keybinding, in `~/.config/hypr/bindings.lua`:
@@ -278,7 +281,7 @@ are optional:
 | `edge` | "top" | The edge the bar is on: `"top"` or `"left"` |
 | `border` | 10 | Thickness of the frame's border on the edges the bar is not on, 1 to 64. The Border row in the Liquid Panel menu sets it. While it is set it counts instead of `thickness` |
 | `thickness` | 10 | The border's older name: frame width on the edges the bar is not on, 1 to 64, used while `border` is unset |
-| `rounding` | 25 | Radius of the frame's inner corners, 0 to 200 |
+| `rounding` | 25 | Corner radius of the frame's border (its inner corners), 0 to 200; 0 is square. The Corner Radius row in the Liquid Panel menu sets it |
 | `smoothing` | 20 | Blend radius where a popout meets the frame, 1 to 100 |
 | `barInnerHeight` | 22 | A top bar's content height, 16 to 200; the bar adds 2 px above and below |
 | `barInnerWidth` | 40 | A left bar's content width, 16 to 200; the bar adds padding either side |

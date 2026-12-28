@@ -94,6 +94,28 @@ Item {
     return true
   }
 
+  // The frame border's corner radius in pixels: `rounding` in the settings
+  // (config/Config.qml reads it the same way). 0 is square corners. The
+  // Corner Radius row in the menu offers the radii below; `setCornerRadius`
+  // takes any whole number from 0 to 200.
+  property int cornerRadius: 25
+  readonly property var cornerRadiusChoices: [0, 4, 8, 12, 16, 20, 25, 32, 40, 56, 80, 120, 200]
+
+  function parseCornerRadius(value) {
+    var n = typeof value === "number" ? value : /^\s*\d+\s*$/.test(String(value)) ? Number(value) : NaN
+    if (!isFinite(n)) return NaN
+    n = Math.round(n)
+    return n >= 0 && n <= 200 ? n : NaN
+  }
+
+  function setCornerRadius(value) {
+    var px = root.parseCornerRadius(value)
+    if (isNaN(px)) return false
+    root.cornerRadius = px
+    root.save("rounding", px, 25)
+    return true
+  }
+
   // The Custom style's look, { color, glass, opacity }, and the looks kept
   // as favourites: `custom` and `favorites` in the settings (Custom.js).
   property var custom: Custom.normalize(null)
@@ -215,6 +237,8 @@ Item {
     var border = root.parseBorder(settings.border)
     if (isNaN(border)) border = root.parseBorder(settings.thickness)
     if (!isNaN(border) && border !== root.border) root.border = border
+    var radius = root.parseCornerRadius(settings.rounding)
+    if (!isNaN(radius) && radius !== root.cornerRadius) root.cornerRadius = radius
   }
 
   onSourceChanged: root.readSettings()
@@ -411,6 +435,18 @@ Item {
     root.ask("border", ["omarchy-menu-select", strings.t("menu.borderPrompt")].concat(options).concat(["--"]).concat(selected))
   }
 
+  // The Corner Radius row's choices, like the Border row's.
+  function askCornerRadius() {
+    var options = []
+    var selected = []
+    for (var i = 0; i < root.cornerRadiusChoices.length; i++) {
+      var label = root.borderLabel(root.cornerRadiusChoices[i])
+      options.push(label)
+      if (root.cornerRadiusChoices[i] === root.cornerRadius) selected = ["--selected", label]
+    }
+    root.ask("cornerRadius", ["omarchy-menu-select", strings.t("menu.cornerRadiusPrompt")].concat(options).concat(["--"]).concat(selected))
+  }
+
   function askRemove() {
     if (!root.favorites.length) return
     var options = []
@@ -438,6 +474,9 @@ Item {
       } else if (kind === "border") {
         for (var b = 0; b < root.borderChoices.length; b++)
           if (root.borderLabel(root.borderChoices[b]) === answer) root.setBorder(root.borderChoices[b])
+      } else if (kind === "cornerRadius") {
+        for (var c = 0; c < root.cornerRadiusChoices.length; c++)
+          if (root.borderLabel(root.cornerRadiusChoices[c]) === answer) root.setCornerRadius(root.cornerRadiusChoices[c])
       } else if (kind === "remove") {
         var number = answer.split("\t").pop()
         for (var f = 0; f < root.favorites.length; f++)
@@ -508,6 +547,7 @@ Item {
       update: strings.t("menu.update"),
       lock: strings.t("menu.lock"),
       border: strings.t("menu.borderNow").arg(Commons.I18n.formatNumber(root.border)),
+      cornerRadius: strings.t("menu.cornerRadiusNow").arg(Commons.I18n.formatNumber(root.cornerRadius)),
       edit: strings.t("edit.button"),
       custom: root.styleLabel(Palette.CUSTOM),
       use: strings.t("custom.use"),
@@ -676,6 +716,21 @@ Item {
       return "ok"
     }
 
+    // The frame border's corner radius in pixels, 0 to 200: `rounding` in
+    // the settings. 0 is square corners.
+    function cornerRadius(): string {
+      return String(root.cornerRadius)
+    }
+
+    function setCornerRadius(value: string): string {
+      return root.setCornerRadius(value) ? String(root.cornerRadius) : "a number from 0 to 200, in pixels"
+    }
+
+    function cornerRadiusMenu(): string {
+      root.askCornerRadius()
+      return "ok"
+    }
+
     // The Custom style's colour, "#rrggbb", or nothing before one is picked.
     function color(): string {
       return root.custom.color
@@ -768,6 +823,7 @@ Item {
         autoUpdate: root.autoUpdate,
         lockScreen: root.lockScreen,
         border: root.border,
+        cornerRadius: root.cornerRadius,
         custom: root.custom,
         supported: root.supported,
         blur: root.blurAvailable,
