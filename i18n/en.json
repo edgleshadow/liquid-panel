@@ -4,6 +4,7 @@
   "menu.battery": "Solid on Battery",
   "menu.update": "Update Automatically",
   "menu.lock": "Lock Screen",
+  "menu.borderSettings": "Border Settings",
   "menu.borderNow": "Border (%1px)",
   "menu.borderPrompt": "Border thickness",
   "menu.notBorder": "Border thickness is a number from 1 to 64, in pixels.",

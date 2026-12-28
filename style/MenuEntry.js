@@ -17,7 +17,7 @@ function row(id, fields) {
   return "  " + JSON.stringify(id) + ": " + JSON.stringify(fields) + ","
 }
 
-// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, border, cornerRadius, custom, use,
+// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, borderSettings, border, cornerRadius, custom, use,
 // pick, enter, glass, opacity, save, remove }, already translated. The menu shows
 // a row's label and nothing else of it, so the colour and opacity in use are
 // part of the enter and opacity labels.
@@ -101,16 +101,19 @@ function block(labels, favorites) {
       checked: '[[ $(omarchy-shell liminal lockScreen 2>/dev/null) == "on" ]]',
       action: "omarchy-shell -q liminal setLockScreen toggle"
     }),
-    // The frame border's thickness: the row opens the choices, the way the
-    // glass opacity row does, and the width in use is in its label.
-    row("appearance.liminal.border", {
+    // Border Settings: the frame border's own rows, together. Each opens its
+    // choices, the way the glass opacity row does, and its label says the
+    // value in use.
+    row("appearance.liminal.border-settings", {
+      icon: "\u{F0493}",
+      label: labels.borderSettings
+    }),
+    row("appearance.liminal.border-settings.border", {
       icon: "\u{F00C7}",
       label: labels.border,
       action: "omarchy-shell -q liminal borderMenu"
     }),
-    // The frame border's corner radius: like the border row, it opens the
-    // choices and its label says the radius in use.
-    row("appearance.liminal.corner-radius", {
+    row("appearance.liminal.border-settings.corner-radius", {
       icon: "\u{F0607}",
       label: labels.cornerRadius,
       action: "omarchy-shell -q liminal cornerRadiusMenu"

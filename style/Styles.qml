@@ -546,6 +546,7 @@ Item {
       battery: strings.t("menu.battery"),
       update: strings.t("menu.update"),
       lock: strings.t("menu.lock"),
+      borderSettings: strings.t("menu.borderSettings"),
       border: strings.t("menu.borderNow").arg(Commons.I18n.formatNumber(root.border)),
       cornerRadius: strings.t("menu.cornerRadiusNow").arg(Commons.I18n.formatNumber(root.cornerRadius)),
       edit: strings.t("edit.button"),

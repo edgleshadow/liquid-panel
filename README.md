@@ -279,9 +279,9 @@ are optional:
 | `autoUpdate` | false | Update Liminal after each Omarchy system update. The menu sets it |
 | `lockScreen` | false | Liminal's lock screen in place of Omarchy's own, on an Omarchy release it is known to work with. The menu sets it |
 | `edge` | "top" | The edge the bar is on: `"top"` or `"left"` |
-| `border` | 10 | Thickness of the frame's border on the edges the bar is not on, 1 to 64. The Border row in the Liquid Panel menu sets it. While it is set it counts instead of `thickness` |
+| `border` | 10 | Thickness of the frame's border on the edges the bar is not on, 1 to 64. The Border row under Border Settings in the Liquid Panel menu sets it. While it is set it counts instead of `thickness` |
 | `thickness` | 10 | The border's older name: frame width on the edges the bar is not on, 1 to 64, used while `border` is unset |
-| `rounding` | 25 | Corner radius of the frame's border (its inner corners), 0 to 200; 0 is square. The Corner Radius row in the Liquid Panel menu sets it |
+| `rounding` | 25 | Corner radius of the frame's border (its inner corners), 0 to 200; 0 is square. The Corner Radius row under Border Settings in the Liquid Panel menu sets it |
 | `smoothing` | 20 | Blend radius where a popout meets the frame, 1 to 100 |
 | `barInnerHeight` | 22 | A top bar's content height, 16 to 200; the bar adds 2 px above and below |
 | `barInnerWidth` | 40 | A left bar's content width, 16 to 200; the bar adds padding either side |
