@@ -318,7 +318,7 @@ call liminal set custom >/dev/null
 call liminal setGlass off >/dev/null
 settle
 check "no favourites left: no rows for them, and none to remove" "$(menu_rows '[keys[] | select(test("favorite-|remove"))] | length')" "0"
-check "the menu file still reads as a menu, with the Custom rows" "$(menu_rows '[keys[] | select(test("^appearance.liminal.custom"))] | length')" "7"
+check "the menu file still reads as a menu, with the Custom rows" "$(menu_rows '[keys[] | select(test("^appearance.liminal.custom"))] | length')" "10"
 
 # The Lock Screen switch: a setting and its row in the menu. Nothing here
 # locks, and nothing of Liminal's lock screen is loaded.

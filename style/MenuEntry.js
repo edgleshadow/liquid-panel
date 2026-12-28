@@ -75,6 +75,25 @@ function block(labels, favorites) {
   }
   if (favorites.length)
     rows.push(row(custom + ".remove", { icon: "\u{F1565}", label: labels.remove, action: "omarchy-shell -q liminal removeFavoriteMenu" }))
+  // Border Settings, at the end of the Custom submenu: the frame border's
+  // own rows, together. Each opens its choices, the way the glass opacity
+  // row does, and its label says the value in use.
+  rows.push(
+    row(custom + ".border-settings", {
+      icon: "\u{F0493}",
+      label: labels.borderSettings
+    }),
+    row(custom + ".border-settings.border", {
+      icon: "\u{F00C7}",
+      label: labels.border,
+      action: "omarchy-shell -q liminal borderMenu"
+    }),
+    row(custom + ".border-settings.corner-radius", {
+      icon: "\u{F0607}",
+      label: labels.cornerRadius,
+      action: "omarchy-shell -q liminal cornerRadiusMenu"
+    })
+  )
   rows.push(
     row("appearance.liminal.edit", {
       icon: "\u{F040}",
@@ -100,23 +119,6 @@ function block(labels, favorites) {
       label: labels.lock,
       checked: '[[ $(omarchy-shell liminal lockScreen 2>/dev/null) == "on" ]]',
       action: "omarchy-shell -q liminal setLockScreen toggle"
-    }),
-    // Border Settings: the frame border's own rows, together. Each opens its
-    // choices, the way the glass opacity row does, and its label says the
-    // value in use.
-    row("appearance.liminal.border-settings", {
-      icon: "\u{F0493}",
-      label: labels.borderSettings
-    }),
-    row("appearance.liminal.border-settings.border", {
-      icon: "\u{F00C7}",
-      label: labels.border,
-      action: "omarchy-shell -q liminal borderMenu"
-    }),
-    row("appearance.liminal.border-settings.corner-radius", {
-      icon: "\u{F0607}",
-      label: labels.cornerRadius,
-      action: "omarchy-shell -q liminal cornerRadiusMenu"
     }),
     "  " + END
   )
