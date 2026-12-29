@@ -16,8 +16,9 @@
 // registry), so their clicks, panels and settings are Omarchy's. The frame
 // adds a VPN button and a camera-in-use mark, and shows each widget's
 // tooltip as a popout that slides out of the bar beside it. While editing
-// is on (the Edit row in the Omarchy menu, BarApi.qml) a widget can be
-// dragged to a new place instead.
+// is on (the Edit row in the Omarchy menu, BarApi.qml) widgets are outlined
+// and the Edit popup lists them by section for dragging; they are not
+// dragged on the bar itself.
 import QtQuick
 import Quickshell
 import qs.Commons

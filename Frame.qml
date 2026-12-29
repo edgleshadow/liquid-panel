@@ -17,6 +17,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import qs.Commons
 import "bar"
 import "bundle"
@@ -148,6 +149,54 @@ Item {
           thickness: settings.thickness
           barSize: settings.barExtent
           horizontal: settings.horizontal
+        }
+      }
+    }
+  }
+
+  // The Edit popup, on the first screen: the layout's modules, grouped by
+  // the section each stands in, draggable there by their grip
+  // (bar/EditPanel.qml). Its window is the screen's, with a scrim under the
+  // card (any click elsewhere closes it, as the menu's does), and the card
+  // centred at the bottom. It shows while editing is on (BarApi.qml) and
+  // takes no room.
+  Variants {
+    model: Quickshell.screens
+
+    delegate: Component {
+      Scope {
+        id: perScreen
+
+        required property var modelData
+
+        PanelWindow {
+          screen: perScreen.modelData
+          // Mapped while editing opens it and while its slide back in is
+          // still playing (bar/EditPanel.qml).
+          visible: (hostApi.editPanelOpen || editPanel.offsetScale < 1) && perScreen.modelData === Quickshell.screens[0]
+          color: "transparent"
+          surfaceFormat.opaque: false
+          exclusionMode: ExclusionMode.Ignore
+          WlrLayershell.namespace: "liminal-edit"
+          WlrLayershell.layer: WlrLayer.Top
+          WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+          anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+          }
+
+          EditPanel {
+            id: editPanel
+
+            anchors.fill: parent
+            api: hostApi
+            config: settings
+            screenObj: perScreen.modelData
+            maxHeight: Style.space(405)
+          }
         }
       }
     }

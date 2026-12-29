@@ -115,25 +115,20 @@ Item {
   height: implicitHeight
   // Never hidden: a widget inside a hidden slot reads as hidden itself, and
   // could not be seen to come back. Gone, it has no length and is clear.
-  opacity: Math.min(1, reveal) * (dragActive ? 0.35 : 1)
+  opacity: Math.min(1, reveal)
   clip: reveal < 1
 
   Component.onCompleted: api.registerSlot(slot)
   Component.onDestruction: {
-    if (api.dragSource === slot) api.cancelWidgetDrag()
     api.hoverSlot(slot, false)
     api.unregisterSlot(slot)
   }
 
   // While editing (the Edit row in the Omarchy menu), a widget gives its
-  // clicks up and can be dragged to a new place instead. No tooltips then.
+  // clicks up and is outlined; moving it is done in the Edit popup, not by
+  // dragging it here. No tooltips then.
   readonly property bool editing: !!(api && api.editing)
-  readonly property bool draggable: slot.editing && !!api && api.isDraggableSlot(slot)
-  property bool dragActive: false
-  property real dragPressX: 0
-  property real dragPressY: 0
-  property real dragPointerX: 0
-  property real dragPointerY: 0
+  readonly property bool editable: slot.editing && !!api && api.isEditableSlot(slot)
 
   HoverHandler {
     enabled: slot.shown && !slot.editing
@@ -207,96 +202,17 @@ Item {
     sourceComponent: slot.traySection
   }
 
-  // --- editing: the outline, the dragged ghost, the landing place --------
+  // --- editing: the outline ------------------------------------------------
 
   Rectangle {
     anchors.fill: parent
     anchors.margins: 1
-    visible: slot.draggable
+    visible: slot.editable
     color: "transparent"
     border.color: Commons.Color.accent
     border.width: 1
     radius: 6
     opacity: 0.55
     z: 70
-  }
-
-  // Where a drag would land: a bar's edge of this slot, before or after it.
-  Rectangle {
-    visible: slot.editing && !!api.dragSource && api.dragSource !== slot && api.dragTargetSlot === slot
-    color: Commons.Color.accent
-    radius: 1
-    z: 90
-    width: slot.horizontal ? 3 : Math.max(0, slot.width - 4)
-    height: slot.horizontal ? Math.max(0, slot.height - 4) : 3
-    x: slot.horizontal ? (api.dragInsertAfter ? slot.width - 3 : 0) : 2
-    y: slot.horizontal ? 2 : (api.dragInsertAfter ? slot.height - 3 : 0)
-  }
-
-  // The widget being dragged, following the pointer from where it was
-  // pressed; the widget itself stays in its place, dimmed.
-  Rectangle {
-    visible: slot.dragActive
-    width: slot.width
-    height: slot.height
-    x: slot.dragPointerX - slot.dragPressX
-    y: slot.dragPointerY - slot.dragPressY
-    color: Qt.alpha(Commons.Color.bar.background, 0.85)
-    border.color: Commons.Color.accent
-    border.width: 2
-    radius: 6
-    z: 80
-
-    Text {
-      anchors.centerIn: parent
-      text: slot.label || slot.moduleName
-      color: Commons.Color.bar.text
-      font.family: Style.font.family
-      font.pixelSize: 11
-    }
-  }
-
-  MouseArea {
-    id: dragArea
-
-    anchors.fill: parent
-    enabled: slot.draggable
-    // A disabled MouseArea still applies its cursorShape, so without this
-    // the slot showed a draggable hand even with editing off.
-    visible: slot.draggable
-    acceptedButtons: Qt.LeftButton
-    cursorShape: slot.draggable ? (slot.dragActive ? Qt.ClosedHandCursor : Qt.OpenHandCursor) : Qt.ArrowCursor
-    z: 100
-
-    onPressed: function(mouse) {
-      slot.dragPressX = mouse.x
-      slot.dragPressY = mouse.y
-      slot.dragPointerX = mouse.x
-      slot.dragPointerY = mouse.y
-      slot.dragActive = false
-      mouse.accepted = true
-    }
-    onPositionChanged: function(mouse) {
-      if (!(mouse.buttons & Qt.LeftButton)) return
-      slot.dragPointerX = mouse.x
-      slot.dragPointerY = mouse.y
-      if (!slot.dragActive && Math.abs(mouse.x - slot.dragPressX) + Math.abs(mouse.y - slot.dragPressY) >= 4) {
-        slot.dragActive = true
-        slot.api.beginWidgetDrag(slot)
-      }
-      if (slot.dragActive) {
-        var scene = slot.mapToItem(null, mouse.x, mouse.y)
-        slot.api.moveWidgetDrag(slot, scene.x, scene.y)
-      }
-    }
-    onReleased: function(mouse) {
-      if (slot.dragActive) slot.api.dropWidgetDrag(slot)
-      slot.dragActive = false
-      mouse.accepted = true
-    }
-    onCanceled: {
-      if (slot.dragActive) slot.api.cancelWidgetDrag()
-      slot.dragActive = false
-    }
   }
 }

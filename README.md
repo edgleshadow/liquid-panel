@@ -166,13 +166,17 @@ asked; [How the colors are chosen](docs/colors-and-glass.md#how-the-colors-are-c
 order. Changing the theme leaves a custom color as it is. The theme's accent
 colors are still used on it.
 
-**Edit**, in the same menu, unlocks the bar's widgets: they get an outline,
-their clicks do nothing, and dragging one along the bar puts it in its new
-place in `bar.layout` (another group, even another section), shown by a
-ghost that follows the pointer and a mark where it would land. Click Edit
-again to lock; its check mark shows while editing is on. Dragging a widget
-off the bar does not remove it, and the widgets inside the tray's drawer
-and the frame's own VPN and camera buttons do not move.
+**Edit**, in the same menu, unlocks the bar's widgets — they get an outline
+and their clicks do nothing — and opens a popup listing every module under
+the section it stands in. Drag a row there to put it in its new place in
+`bar.layout` (another group, even another section): the other rows slide
+aside to make room where it would land, shown by a ghost that follows the
+pointer. Widgets are not dragged on the bar itself. Click Edit again to
+lock; its check mark shows while editing is on, and clicking anywhere
+outside the popup locks too. The widgets inside the tray's drawer and the
+frame's own VPN
+and camera buttons are not outlined on the bar; the tray's widgets can
+still be dragged in the popup.
 
 **Solid on Battery**, in the same menu, shows solid whenever the laptop is
 unplugged and goes back to your glass style when it is plugged in again. A
