@@ -248,9 +248,17 @@ Item {
   property bool dragActive: false
   // From the press on a grip until the release: the list holds still while
   // a row is grabbed or dragged, so the Flickable cannot steal the gesture
-  // as a flick. Wheel scrolling is its own handler and is unaffected, and
-  // the drag's own edge auto-scroll still moves the list deliberately.
+  // as a flick, and its height is frozen at the press so the panel does not
+  // resize as the dragged row's room closes. There is no auto-scroll during
+  // a drag: scroll to the landing place first, then drag. Wheel scrolling
+  // is its own handler and is unaffected.
   property bool dragPending: false
+  property real frozenFlickHeight: 0
+  // The list's full height at the press, held through the drag: as the
+  // dragged row collapses and the landing gap opens, the live height
+  // changes under the Flickable, which re-clamps its scroll position to
+  // match — seen as the list jumping up or down near its edges mid-drag.
+  property real frozenContentHeight: 0
   property real dragEntryHeight: 0
   property real dragPressRootY: 0
   property real dragPointerRootY: 0
@@ -336,6 +344,8 @@ Item {
     dragPointerRootY = p.y
     dragPressOffsetY = p.y - content.mapToItem(root, 0, 0).y
     dragActive = false
+    frozenFlickHeight = flick.height
+    frozenContentHeight = listColumn.implicitHeight
     dragPending = true
     dragTargetKey = ""
     dragTargetRegion = ""
@@ -349,24 +359,6 @@ Item {
     if (!dragActive && Math.abs(p.y - dragPressRootY) >= 6) dragActive = true
     if (dragActive) updateDragTarget()
     mouse.accepted = true
-  }
-
-  // While a row is dragged to the panel's edge, the list scrolls under it.
-  Timer {
-    interval: 16
-    repeat: true
-    running: root.dragActive
-    onTriggered: {
-      var top = flick.y
-      var bottom = flick.y + flick.height
-      if (root.dragPointerRootY < top + Style.space(28) && flick.contentY > 0) {
-        flick.contentY = Math.max(0, flick.contentY - Style.space(14))
-        root.updateDragTarget()
-      } else if (root.dragPointerRootY > bottom - Style.space(28) && flick.contentY < flick.contentHeight - flick.height) {
-        flick.contentY = Math.min(flick.contentHeight - flick.height, flick.contentY + Style.space(14))
-        root.updateDragTarget()
-      }
-    }
   }
 
   // -------------------------------------------------------------------- card
@@ -436,15 +428,19 @@ Item {
         id: flick
 
         width: parent.width
-        height: Math.min(listColumn.implicitHeight, root.maxHeight - headerBar.implicitHeight - root.cardPadding * 2 - Style.space(6))
+        // Frozen at its press height while a row is grabbed or dragged, so
+        // the panel does not resize under the pointer as rooms open/close.
+        height: root.dragPending ? root.frozenFlickHeight : Math.min(listColumn.implicitHeight, root.maxHeight - headerBar.implicitHeight - root.cardPadding * 2 - Style.space(6))
         implicitHeight: height
         clip: true
-        // Held still while a row is grabbed or dragged (dragPending), so
-        // grabbing a grip can never turn into flicking the list instead.
-        interactive: !root.dragPending
+        // Never flicked by dragging: the list scrolls by wheel only (its
+        // WheelHandler below), so a grip drag can never be stolen as a
+        // flick, near the edges or anywhere else. Its height is frozen
+        // while a row is grabbed or dragged (above), for the same reason.
+        interactive: false
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: width
-        contentHeight: listColumn.implicitHeight
+        contentHeight: root.dragPending ? root.frozenContentHeight : listColumn.implicitHeight
 
         WheelHandler {
           acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
