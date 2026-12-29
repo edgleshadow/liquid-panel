@@ -32,10 +32,15 @@ Item {
   readonly property string screenName: screenObj ? String(screenObj.name || "") : ""
 
   readonly property bool horizontal: config ? config.horizontal : true
-  // The menu's own measures (companions/menu/Menu.qml).
-  readonly property real rowHeight: Math.max(Style.space(50), Style.font.body + Style.spacing.rowPaddingX * 2)
-  readonly property real headerHeight: Style.space(30)
+  // Compact rows, tighter than the menu's: just the label's height plus a
+  // little air, so more modules fit the panel's 405 height at once.
+  readonly property real rowHeight: Math.max(Style.space(32), Style.font.body + Style.space(10))
+  readonly property real headerHeight: Style.space(24)
   readonly property real cardPadding: Style.spacing.panelPadding
+  // The grip's column, compact: three short bars in it, and every text
+  // column (rows, headings) aligned after it.
+  readonly property real gripWidth: Style.space(20)
+  readonly property real textInset: Style.space(8) + gripWidth + Style.space(6)
   // The card's own border when the frame is not holding it (see below).
   readonly property var ownBorderSpec: Border.surfaceSpec("popups", "border", Commons.Color.bar.background, Style.normalBorderWidth)
 
@@ -107,7 +112,9 @@ Item {
         var occurrence = seen[id] || 0
         seen[id] = occurrence + 1
         var label = moduleLabel(id)
-        rows.push({ region: def.region, id: id, occurrence: occurrence, label: label })
+        var raw = list[i]
+        rows.push({ region: def.region, id: id, occurrence: occurrence, label: label,
+          hidden: !!(raw && typeof raw === "object" && raw.hidden === true) })
       }
       out.push({ region: def.region, label: def.label, rows: rows })
     }
@@ -449,7 +456,7 @@ Item {
           id: listColumn
 
           width: flick.width
-          spacing: Style.spacing.xs
+          spacing: Style.space(2)
 
           Repeater {
             model: root.sectionsData
@@ -499,7 +506,7 @@ Item {
                     anchors.left: parent.left
                     // Aligned with the row labels under it, one text column
                     // down the whole panel.
-                    anchors.leftMargin: Style.space(8) + Style.space(36) + Style.space(6)
+                    anchors.leftMargin: root.textInset
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: Style.space(4)
                     textFormat: Text.PlainText
@@ -543,6 +550,8 @@ Item {
                       y: row.gapShift
                       width: row.width
                       height: row.contentH
+                      // A hidden module, listed but off the bar.
+                      opacity: row.modelData.hidden ? 0.45 : 1
 
                       // The menu's row on the frame: a lighter patch under
                       // the pointer anywhere on the row (the grip alone
@@ -556,19 +565,19 @@ Item {
                         borderSpec: Border.none()
                       }
 
-                      // The grip, where the menu's icon stands: three short
-                      // bars centred in its 36-wide column.
+                      // The grip, compact: three short bars centred in its
+                      // narrow column at the row's start edge.
                       Column {
                         anchors.left: parent.left
-                        anchors.leftMargin: Style.space(8) + (Style.space(36) - Style.space(9)) / 2
+                        anchors.leftMargin: Style.space(8) + (root.gripWidth - Style.space(7)) / 2
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: Style.space(3)
+                        spacing: Style.space(2)
 
                         Repeater {
                           model: 3
 
                           Rectangle {
-                            width: Style.space(9)
+                            width: Style.space(7)
                             height: Math.max(2, Style.space(2))
                             radius: height / 2
                             color: Qt.alpha(Commons.Color.bar.text, rowHover.hovered || root.dragActive ? 1 : 0.55)
@@ -578,8 +587,8 @@ Item {
 
                       Text {
                         anchors.left: parent.left
-                        anchors.leftMargin: Style.space(8) + Style.space(36) + Style.space(6)
-                        anchors.right: parent.right
+                        anchors.leftMargin: root.textInset
+                        anchors.right: hideButton.left
                         anchors.rightMargin: Style.space(8)
                         anchors.verticalCenter: parent.verticalCenter
                         textFormat: Text.PlainText
@@ -591,17 +600,52 @@ Item {
                         elide: Text.ElideRight
                       }
 
+                      // The hide button at the row's right side: an eye
+                      // while shown, an eye-off in accent while hidden.
+                      Item {
+                        id: hideButton
+
+                        anchors.right: parent.right
+                        anchors.rightMargin: Style.space(4)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Style.space(32)
+                        height: Math.min(Style.space(32), row.contentH - Style.space(8))
+
+                        Rectangle {
+                          anchors.fill: parent
+                          radius: height / 2
+                          color: hideMouse.containsMouse ? Qt.alpha(Commons.Color.accent, 0.18) : "transparent"
+                        }
+
+                        Text {
+                          anchors.centerIn: parent
+                          textFormat: Text.PlainText
+                          text: row.modelData.hidden ? "\u{F0209}" : "\u{F0208}"
+                          color: row.modelData.hidden ? Commons.Color.accent : Qt.alpha(Commons.Color.bar.text, hideMouse.containsMouse ? 1 : 0.55)
+                          font.family: Style.font.family
+                          font.pixelSize: Style.font.iconLarge
+                        }
+
+                        MouseArea {
+                          id: hideMouse
+
+                          anchors.fill: parent
+                          hoverEnabled: true
+                          cursorShape: Qt.PointingHandCursor
+                          onClicked: if (root.api) root.api.setWidgetHidden(row.modelData.region, row.modelData.id, row.modelData.occurrence, !row.modelData.hidden)
+                        }
+                      }
+
                       // Only the grip grabs: the strip at the row's start
-                      // edge, where the bars stand (the menu's icon column).
-                      // The rest of the row — its text included — does not
-                      // drag.
+                      // edge, where the bars stand. The rest of the row —
+                      // its text included — does not drag.
                       MouseArea {
                         id: rowMouse
 
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
-                        width: Style.space(44)
+                        width: Style.space(8) + root.gripWidth
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton
                         cursorShape: root.dragActive ? Qt.ClosedHandCursor : Qt.OpenHandCursor
@@ -625,7 +669,7 @@ Item {
                   font.family: Style.font.menuFamily
                   font.pixelSize: Style.font.bodySmall
                   // Aligned with the row labels, in the same text column.
-                  leftPadding: Style.space(8) + Style.space(36) + Style.space(6)
+                  leftPadding: root.textInset
                   bottomPadding: Style.space(6)
                 }
               }

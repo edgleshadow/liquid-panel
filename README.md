@@ -176,7 +176,9 @@ lock; its check mark shows while editing is on, and clicking anywhere
 outside the popup locks too. The widgets inside the tray's drawer and the
 frame's own VPN
 and camera buttons are not outlined on the bar; the tray's widgets can
-still be dragged in the popup.
+still be dragged in the popup. The eye button at a row's right side hides
+its module: the entry stays in `bar.layout`, marked `hidden`, the bar
+skips it, and the popup lists it dimmed until the eye is pressed again.
 
 **Solid on Battery**, in the same menu, shows solid whenever the laptop is
 unplugged and goes back to your glass style when it is plugged in again. A

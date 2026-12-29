@@ -61,7 +61,9 @@ Item {
     var lists = {}
     for (var r = 0; r < regions.length; r++) {
       var list = source && Array.isArray(source[regions[r]]) ? source[regions[r]].slice(0, 64) : []
-      lists[regions[r]] = list.filter(function(entry) { return root.entryId(entry) !== "" })
+      // Hidden entries (the Edit popup's eye toggle) stay in the layout,
+      // listed there, but take no slot here.
+      lists[regions[r]] = list.filter(function(entry) { return root.entryId(entry) !== "" && !(typeof entry === "object" && entry !== null && entry.hidden === true) })
       for (var i = 0; i < lists[regions[r]].length; i++) placed[root.entryId(lists[regions[r]][i])] = true
     }
     // The frame's own widgets go into the last group unless the layout

@@ -263,6 +263,44 @@ function isEditableSlot(slot) {
 
 
 
+// One entry shown or hidden in the layout, written into shell.json there:
+// the write an Edit popup eye button (bar/EditPanel.qml) ends in. A hidden
+// entry stays in its list, marked hidden, and the bar skips it (Bar.qml);
+// showing it again drops the mark, and the entry its plain form if nothing
+// else was set on it. False when there is no such entry.
+function setWidgetHidden(region, id, occurrence, hidden) {
+  if (!api.shell || typeof api.shell.mutateShellConfig !== "function") return false
+  var changed = false
+  api.shell.mutateShellConfig(function(config) {
+    if (!config || typeof config !== "object" || !config.bar || typeof config.bar !== "object" || config.bar === null) return
+    if (!config.bar.layout || typeof config.bar.layout !== "object" || Array.isArray(config.bar.layout)) return
+    var list = config.bar.layout[region]
+    if (!Array.isArray(list)) return
+    var seen = 0
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i]
+      var entryId = typeof entry === "string" ? entry : entry && entry.id !== undefined && entry.id !== null ? String(entry.id) : ""
+      if (entryId !== id) continue
+      if (seen !== occurrence) {
+        seen++
+        continue
+      }
+      seen++
+      var obj = typeof entry === "string" ? { id: entry } : Object.assign({}, entry)
+      if (hidden) {
+        obj.hidden = true
+        list[i] = obj
+      } else {
+        delete obj.hidden
+        list[i] = Object.keys(obj).length === 1 ? entryId : obj
+      }
+      changed = true
+      return
+    }
+  })
+  return changed
+}
+
 // One entry moved in the layout, written into shell.json there: the write
 // an Edit popup drag (bar/EditPanel.qml) ends in. False when the entry
 // would not move.
