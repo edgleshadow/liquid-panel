@@ -8,7 +8,7 @@ picked so it stays readable on each. Custom is a color you choose in place of
 the theme's, solid or as glass as see-through as you like, with the ones you
 like kept as favorites.
 
-![Five screens with Liminal's frame around each. Light glass on Rainy Glass, with the calendar dropped out of the bar and the dock on the bottom edge. Dark glass on Stormlight, with the Liminal menu open. Dark glass on Karoshi, with the Custom menu open. Light glass on Wabi, with the volume display on the right edge and the dock out. The lock screen: a clock and password field between cards for the system, media, usage and notifications.](preview.png)
+![Five screens with Liquid Panel's frame around each. Light glass on Rainy Glass, with the calendar dropped out of the bar and the dock on the bottom edge. Dark glass on Stormlight, with the Liquid Panel menu open. Dark glass on Karoshi, with the Custom menu open. Light glass on Wabi, with the volume display on the right edge and the dock out. The lock screen: a clock and password field between cards for the system, media, usage and notifications.](preview.png)
 
 One install, and all of it comes together:
 
@@ -33,7 +33,7 @@ One install, and all of it comes together:
 - **Four styles and a color of your own**, picked from the Omarchy menu,
   with an option to fall back to solid on battery. Password prompts and
   tooltips take the same colors.
-- **An editable bar.** Appearance > Liminal > Edit unlocks the widgets:
+- **An editable bar.** Appearance > Liquid Panel > Edit unlocks the widgets:
   drag one along the bar to a new place (another group or section too),
   written straight into `bar.layout`. See [Use](#use).
 - **Windows flush to the frame.** No window gaps, borders or rounded corners
@@ -45,12 +45,12 @@ One install, and all of it comes together:
 The lock screen in the first picture is the optional one: a new install
 keeps Omarchy's own lock screen until Lock Screen is switched on.
 
-Liminal works with any theme. The preview shows it on
+Liquid Panel works with any theme. The preview shows it on
 [Rainy Glass](https://github.com/broken-branch/omarchy-rainy-glass-theme),
 then on Omarchy's Tokyo Night and Rose Pine.
 
 This copy is [edgleshadow's fork](https://github.com/edgleshadow/liquid-panel) of
-[broken-branch/liminal](https://github.com/broken-branch/liminal), adding the
+[broken-branch](https://github.com/broken-branch)'s original project, adding the
 Follow Omarchy style and the menu's Edit row (see [Changelog](CHANGELOG.md)).
 Installing or updating from the URL below keeps you on this fork.
 
@@ -68,7 +68,7 @@ seconds it also sets up what comes with it, and the first time it tells you
 so in a notification, with the command that undoes it:
 
 - Seven small plugins appear beside it in `~/.config/omarchy/plugins/`, named
-  `io.github.broken-branch.liminal.osd`, `.notifications`, `.menu`, `.dock`,
+  `io.github.liquidpanel.osd`, `.notifications`, `.menu`, `.dock`,
   `.emojis`, `.reminders` and `.clipboard`, and are switched on.
   [Why they are separate plugins](#why-the-companions-are-plugins-of-their-own)
   is below.
@@ -79,65 +79,65 @@ The lock screen is not one of them: it stays Omarchy's own.
 
 ### The lock screen
 
-Liminal has a lock screen of its own, an eighth plugin
-(`io.github.broken-branch.liminal.lock`). **It is off unless you turn it
-on**: **Appearance > Liminal > Lock Screen** in the Omarchy menu, or
-`omarchy-shell liminal setLockScreen on` (`off` and `toggle` too;
-`omarchy-shell liminal lockScreen` says which it is). Neither locks the
+Liquid Panel has a lock screen of its own, an eighth plugin
+(`io.github.liquidpanel.lock`). **It is off unless you turn it
+on**: **Appearance > Liquid Panel > Lock Screen** in the Omarchy menu, or
+`omarchy-shell liquidpanel setLockScreen on` (`off` and `toggle` too;
+`omarchy-shell liquidpanel lockScreen` says which it is). Neither locks the
 screen; they only choose whose lock screen is used the next time it locks.
 
-Even switched on, Liminal's lock screen is used only when all of this holds.
+Even switched on, Liquid Panel's lock screen is used only when all of this holds.
 Otherwise Omarchy's own stays, or is put back, and a notification says why:
 
-- This Omarchy is a release Liminal's lock screen has been tested on. Today
+- This Omarchy is a release Liquid Panel's lock screen has been tested on. Today
   those are 4.6.1, 4.6.2 and 4.6.3. After an Omarchy update to a release it does not know,
   Omarchy's own lock screen is back the next time the shell starts, until a
-  Liminal that knows that release is installed.
-- Its folder could be copied in, and is the copy this Liminal carries.
+  Liquid Panel that knows that release is installed.
+- Its folder could be copied in, and is the copy this Liquid Panel carries.
 - The shell switched it on, and a lock screen answers afterwards.
 
-Which lock screen is in use, and Liminal's lock screen folder, only change
+Which lock screen is in use, and Liquid Panel's lock screen folder, only change
 right after a lock screen has said that the session is not locked. While it is
 locked, or when no clear answer comes (the shell is still starting, say),
-everything stays as it is and Liminal tries again every minute, or every ten
-seconds once Liminal is disabled or removed. The one exception is when no lock
+everything stays as it is and Liquid Panel tries again every minute, or every ten
+seconds once Liquid Panel is disabled or removed. The one exception is when no lock
 screen is loaded that could answer: if the shell says so for half a minute on
 end and Hyprland says the session is not locked, Omarchy's own lock screen is
 put back.
 
-If you used Liminal 0.11.1 or earlier, where the lock screen came with the
+If you used Liquid Panel 0.11.1 or earlier, where the lock screen came with the
 rest, it stays on: the first start after the update turns the setting on for
 you, and the switch turns it off.
 
 ## Update
 
 ```bash
-omarchy plugin update io.github.broken-branch.liminal
+omarchy plugin update io.github.liquidpanel
 omarchy restart shell
 ```
 
 The restart is needed because a running shell keeps the code it has already
-loaded from a plugin's folder. Liminal reminds you with a notification when
+loaded from a plugin's folder. Liquid Panel reminds you with a notification when
 it finds it has been updated.
 
-Liminal can also do this itself after each Omarchy system update. **It is off
-unless you turn it on**: **Appearance > Liminal > Update Automatically** in
-the Omarchy menu, or `omarchy-shell liminal setAutoUpdate on`. While it is
+Liquid Panel can also do this itself after each Omarchy system update. **It is off
+unless you turn it on**: **Appearance > Liquid Panel > Update Automatically** in
+the Omarchy menu, or `omarchy-shell liquidpanel setAutoUpdate on`. While it is
 on, `omarchy update` ends by running the same
-`omarchy plugin update io.github.broken-branch.liminal --yes`, and the shell
-is restarted only if that brought a new version of Liminal. If the update
-cannot be fetched or does not go through, Liminal stays as it was and the
-system update carries on. A Liminal you are working on is left alone: a
+`omarchy plugin update io.github.liquidpanel --yes`, and the shell
+is restarted only if that brought a new version of Liquid Panel. If the update
+cannot be fetched or does not go through, Liquid Panel stays as it was and the
+system update carries on. A Liquid Panel you are working on is left alone: a
 linked folder, one with changed files, or one with commits of its own.
 [What it changes](#what-it-changes) says what this puts on your machine.
 
 ## Use
 
-Open the Omarchy menu and go to **Appearance > Liminal**. Pick Solid, Light
+Open the Omarchy menu and go to **Appearance > Liquid Panel**. Pick Solid, Light
 Glass or Dark Glass; the current one has a check mark. The change is immediate
 and is remembered.
 
-**Follow Omarchy**, in the same menu, leaves Liminal's own colours out: the
+**Follow Omarchy**, in the same menu, leaves Liquid Panel's own colours out: the
 frame and everything drawn with it keep the colours and opacities the active
 theme gives them in the shell, so changing theme is followed exactly.
 
@@ -186,7 +186,7 @@ custom color that is glass stays your color and is drawn solid. It is
 off by default. [What glass costs](docs/colors-and-glass.md#what-glass-costs) has the numbers behind
 it.
 
-**Update Automatically**, in the same menu, updates Liminal after each
+**Update Automatically**, in the same menu, updates Liquid Panel after each
 Omarchy system update; it has a check mark while it is on. It is off unless
 you turn it on. [Update](#update) says what it does.
 
@@ -194,39 +194,39 @@ From a terminal or a keybinding:
 
 | Command | Does |
 | --- | --- |
-| `omarchy-shell liminal get` | Prints the style: `solid`, `light-glass`, `dark-glass`, `omarchy` or `custom` |
-| `omarchy-shell liminal set <style>` | Switches to it |
-| `omarchy-shell liminal cycle` | Switches to the next one. Follow Omarchy is always in the round; Custom once it has a color |
-| `omarchy-shell liminal menu` | Opens the choices as a prompt |
-| `omarchy-shell liminal color` | Prints the custom color, or nothing before one is chosen |
-| `omarchy-shell liminal setColor <hex>` | Sets it and switches to Custom |
-| `omarchy-shell liminal glass` | Prints `on` or `off` for custom glass |
-| `omarchy-shell liminal setGlass on\|off\|toggle` | Changes it |
-| `omarchy-shell liminal opacity` | Prints the custom glass opacity asked for, `0.35` to `1` |
-| `omarchy-shell liminal setOpacity <value>` | Sets it, as `60`, `60%` or `0.6`, and turns glass on |
-| `omarchy-shell liminal favorites` | Prints the favorites, as JSON |
-| `omarchy-shell liminal favorite` | Prints the place of the favorite in use, from 0, or `-1` |
-| `omarchy-shell liminal useFavorite <n>` | Switches to that favorite |
-| `omarchy-shell liminal saveFavorite` | Keeps the custom look in use as a favorite |
-| `omarchy-shell liminal removeFavorite <n>` | Takes that favorite off the list |
-| `omarchy-shell liminal editing` | Prints `on` or `off` for Edit (widgets unlocked for dragging) |
-| `omarchy-shell liminal setEditing on\|off\|toggle` | Changes it |
-| `omarchy-shell liminal battery` | Prints `on` or `off` for Solid on Battery |
-| `omarchy-shell liminal setBattery on\|off\|toggle` | Changes it |
-| `omarchy-shell liminal autoUpdate` | Prints `on` or `off` for Update Automatically |
-| `omarchy-shell liminal setAutoUpdate on\|off\|toggle` | Changes it |
-| `omarchy-shell liminal border` | Prints the frame border's thickness in pixels |
-| `omarchy-shell liminal setBorder <px>` | Sets it, 1 to 64 |
-| `omarchy-shell liminal borderMenu` | Opens the Border choices as a prompt |
-| `omarchy-shell liminal cornerRadius` | Prints the frame border's corner radius in pixels |
-| `omarchy-shell liminal setCornerRadius <px>` | Sets it, 0 to 200; 0 is square corners |
-| `omarchy-shell liminal cornerRadiusMenu` | Opens the Corner Radius choices as a prompt |
-| `omarchy-shell liminal status` | Prints the colors, opacities and contrast in use, as JSON |
+| `omarchy-shell liquidpanel get` | Prints the style: `solid`, `light-glass`, `dark-glass`, `omarchy` or `custom` |
+| `omarchy-shell liquidpanel set <style>` | Switches to it |
+| `omarchy-shell liquidpanel cycle` | Switches to the next one. Follow Omarchy is always in the round; Custom once it has a color |
+| `omarchy-shell liquidpanel menu` | Opens the choices as a prompt |
+| `omarchy-shell liquidpanel color` | Prints the custom color, or nothing before one is chosen |
+| `omarchy-shell liquidpanel setColor <hex>` | Sets it and switches to Custom |
+| `omarchy-shell liquidpanel glass` | Prints `on` or `off` for custom glass |
+| `omarchy-shell liquidpanel setGlass on\|off\|toggle` | Changes it |
+| `omarchy-shell liquidpanel opacity` | Prints the custom glass opacity asked for, `0.35` to `1` |
+| `omarchy-shell liquidpanel setOpacity <value>` | Sets it, as `60`, `60%` or `0.6`, and turns glass on |
+| `omarchy-shell liquidpanel favorites` | Prints the favorites, as JSON |
+| `omarchy-shell liquidpanel favorite` | Prints the place of the favorite in use, from 0, or `-1` |
+| `omarchy-shell liquidpanel useFavorite <n>` | Switches to that favorite |
+| `omarchy-shell liquidpanel saveFavorite` | Keeps the custom look in use as a favorite |
+| `omarchy-shell liquidpanel removeFavorite <n>` | Takes that favorite off the list |
+| `omarchy-shell liquidpanel editing` | Prints `on` or `off` for Edit (widgets unlocked for dragging) |
+| `omarchy-shell liquidpanel setEditing on\|off\|toggle` | Changes it |
+| `omarchy-shell liquidpanel battery` | Prints `on` or `off` for Solid on Battery |
+| `omarchy-shell liquidpanel setBattery on\|off\|toggle` | Changes it |
+| `omarchy-shell liquidpanel autoUpdate` | Prints `on` or `off` for Update Automatically |
+| `omarchy-shell liquidpanel setAutoUpdate on\|off\|toggle` | Changes it |
+| `omarchy-shell liquidpanel border` | Prints the frame border's thickness in pixels |
+| `omarchy-shell liquidpanel setBorder <px>` | Sets it, 1 to 64 |
+| `omarchy-shell liquidpanel borderMenu` | Opens the Border choices as a prompt |
+| `omarchy-shell liquidpanel cornerRadius` | Prints the frame border's corner radius in pixels |
+| `omarchy-shell liquidpanel setCornerRadius <px>` | Sets it, 0 to 200; 0 is square corners |
+| `omarchy-shell liquidpanel cornerRadiusMenu` | Opens the Corner Radius choices as a prompt |
+| `omarchy-shell liquidpanel status` | Prints the colors, opacities and contrast in use, as JSON |
 
 A keybinding, in `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.bind("SUPER + CTRL + G", "Cycle frame style", "omarchy-shell -q liminal cycle")
+o.bind("SUPER + CTRL + G", "Cycle frame style", "omarchy-shell -q liquidpanel cycle")
 ```
 
 ## The bar on the frame
@@ -245,15 +245,15 @@ names, as Omarchy's own bar does, so `omarchy bar put`, `omarchy bar move` and
 Widgets sit directly on the frame's surface, in groups with a gap between
 them. The frame adds a few things of its own:
 
-- **VPN button** (`liminal.vpn`). Lit while a VPN interface is up. Left click
+- **VPN button** (`liquidpanel.vpn`). Lit while a VPN interface is up. Left click
   toggles the VPN: the `vpnToggle` command from the settings below if you set
   one, otherwise NordVPN, Tailscale or the first NetworkManager VPN, whichever
   is installed. Right click opens the network panel.
-- **Camera in use** (`liminal.camera`). A camera in the alert color while any
+- **Camera in use** (`liquidpanel.camera`). A camera in the alert color while any
   program has a camera open.
 - **Battery percentage** beside the power widget.
 
-Both widgets are placed automatically; name `liminal.vpn` or `liminal.camera`
+Both widgets are placed automatically; name `liquidpanel.vpn` or `liquidpanel.camera`
 in `bar.layout` to place them yourself, or turn them off in the settings.
 
 Not carried over from Omarchy's bar: dragging widgets off the bar,
@@ -269,11 +269,11 @@ keys still come out of that edge. The same toggle brings the bar back.
 
 ### Settings
 
-Under `liminal` in the `bar` subtree of `~/.config/omarchy/shell.json`. All
+Under `liquidpanel` in the `bar` subtree of `~/.config/omarchy/shell.json`. All
 are optional:
 
 ```json
-"bar": { "id": "io.github.broken-branch.liminal", "liminal": { "edge": "left", "thickness": 10 } }
+"bar": { "id": "io.github.liquidpanel", "liquidpanel": { "edge": "left", "thickness": 10 } }
 ```
 
 | Key | Default | Meaning |
@@ -282,8 +282,8 @@ are optional:
 | `custom` | none | The Custom style's look: `{ "color": "#dedacf", "glass": true, "opacity": 0.7 }`. `glass` and `opacity` are optional. The menu sets it |
 | `favorites` | none | Custom looks kept as favorites: a list of the same, up to twelve. The menu sets it |
 | `solidOnBattery` | false | Solid while on battery. The menu sets it |
-| `autoUpdate` | false | Update Liminal after each Omarchy system update. The menu sets it |
-| `lockScreen` | false | Liminal's lock screen in place of Omarchy's own, on an Omarchy release it is known to work with. The menu sets it |
+| `autoUpdate` | false | Update Liquid Panel after each Omarchy system update. The menu sets it |
+| `lockScreen` | false | Liquid Panel's lock screen in place of Omarchy's own, on an Omarchy release it is known to work with. The menu sets it |
 | `edge` | "top" | The edge the bar is on: `"top"` or `"left"` |
 | `border` | 10 | Thickness of the frame's border on the edges the bar is not on, 1 to 64. The Border row in Border Settings (in the Custom submenu of the Liquid Panel menu) sets it. While it is set it counts instead of `thickness` |
 | `thickness` | 10 | The border's older name: frame width on the edges the bar is not on, 1 to 64, used while `border` is unset |
@@ -295,7 +295,7 @@ are optional:
 | `deformScale` | 1 | How far a moving popout stretches, 0 to 10; 0 for none |
 | `shadow` | true | Soft shadow under the frame |
 | `lockBackground` | "solid" | Behind the lock screen's card: `"solid"`, the theme's background color; `"screen"`, the screen as it was, blurred; `"wallpaper"`, the wallpaper, blurred |
-| `companions` | true | Draw the on-screen display, notifications, menu, dock, emoji picker, reminder prompt and clipboard manager inside the frame; the lock screen has its own switch, `lockScreen`. `false` hands them all back to Omarchy, the lock screen too. A list keeps exactly those named, from `osd`, `notifications`, `menu`, `dock`, `lock`, `emojis`, `reminders` and `clipboard`: one that names `"lock"` asks for Liminal's lock screen as the switch does, and one without it leaves the lock screen Omarchy's |
+| `companions` | true | Draw the on-screen display, notifications, menu, dock, emoji picker, reminder prompt and clipboard manager inside the frame; the lock screen has its own switch, `lockScreen`. `false` hands them all back to Omarchy, the lock screen too. A list keeps exactly those named, from `osd`, `notifications`, `menu`, `dock`, `lock`, `emojis`, `reminders` and `clipboard`: one that names `"lock"` asks for Liquid Panel's lock screen as the switch does, and one without it leaves the lock screen Omarchy's |
 | `flushWindows` | true | No window gaps, borders or rounding while the frame is up, except on floating windows. `false` leaves Hyprland's own |
 | `vpn` | true | Show the VPN button |
 | `vpnToggle` | "" | Shell command a click on the VPN button runs |
@@ -303,12 +303,12 @@ are optional:
 
 ### Windows flush to the frame
 
-While Liminal is the bar, windows run flush to the frame and to each other:
+While Liquid Panel is the bar, windows run flush to the frame and to each other:
 Hyprland's `gaps_in`, `gaps_out`, `border_size` and `rounding` are set to 0.
 This is done in the running Hyprland, not in its config: the values you had
-are kept and put back when Liminal is disabled or removed, and your files
+are kept and put back when Liquid Panel is disabled or removed, and your files
 under `~/.config/hypr/` are not touched. Hyprland reads its config again
-whenever one of its files is saved or the theme changes; Liminal takes the
+whenever one of its files is saved or the theme changes; Liquid Panel takes the
 gaps off again after each.
 
 Floating windows are the exception. One lies on top of the others, and with no
@@ -317,7 +317,7 @@ keep the border width and rounding your Hyprland config gives them. If your
 own config sets both to 0, they have none.
 
 To keep your own gaps, borders and corners, set `"flushWindows": false` under
-`bar.liminal`. While it is on, `omarchy hyprland window gaps toggle` and
+`bar.liquidpanel`. While it is on, `omarchy hyprland window gaps toggle` and
 `omarchy hyprland corners` change your config but show no effect.
 
 ## What is unusual about this plugin
@@ -325,13 +325,13 @@ To keep your own gaps, borders and corners, set `"flushWindows": false` under
 Said plainly, for anyone deciding whether to install or list it:
 
 - **It installs seven more plugins, eight with its lock screen.** Enabling
-  Liminal copies seven of the eight folders in `companions/` into
+  Liquid Panel copies seven of the eight folders in `companions/` into
   `~/.config/omarchy/plugins/` and switches them on; the eighth, the lock
   screen, only once you switch it on. They are in this repository, not
   downloaded; nothing is fetched from the network at any point.
-- **It only replaces or removes folders it made.** Liminal keeps a record of
+- **It only replaces or removes folders it made.** Liquid Panel keeps a record of
   each companion folder it copied in, with a checksum of its contents
-  (`~/.local/state/liminal/copies/`). On an update or a removal, a folder is
+  (`~/.local/state/liquidpanel/copies/`). On an update or a removal, a folder is
   replaced or deleted only if it is on that record and its contents still
   match. One you have edited, or a plugin of the same name you installed
   yourself, is left exactly as it is, and a notification says so once. A
@@ -345,14 +345,14 @@ Said plainly, for anyone deciding whether to install or list it:
   puts it back when the companion goes off.
 - **The companions are copies of one Omarchy release's.** They were taken
   from Omarchy 4.6.3 and stay as they were when Omarchy moves on, as any
-  plugin cloned from a built-in does. On a release Liminal has not been
+  plugin cloned from a built-in does. On a release Liquid Panel has not been
   tested on (it has on 4.6.1, 4.6.2 and 4.6.3) it says so once, in a
   notification, since a copy may then lack something the newer Omarchy
   expects of its own. `omarchy bar reset` goes back to Omarchy's
-  own bar and the rest; to hand back only some of them until Liminal
+  own bar and the rest; to hand back only some of them until Liquid Panel
   catches up, use `companions` (see [Settings](#settings)).
 - **The lock screen is opt-in.** Omarchy's own lock screen stays unless you
-  switch Liminal's on, and then only on an Omarchy release it is known to
+  switch Liquid Panel's on, and then only on an Omarchy release it is known to
   work with ([The lock screen](#the-lock-screen)). The lock companion is
   Omarchy 4.6.3's lock screen with a different view on top. Locking, the
   password check and the fingerprint reader are Omarchy's code, unchanged,
@@ -396,7 +396,7 @@ can take the place of one built-in, and the frame needs seven: the on-screen
 display, notifications, menu, dock, emoji picker, reminder prompt and
 clipboard manager. The lock screen, where you switch it on, is an eighth.
 
-The way round it: Liminal carries the eight in `companions/` and, when it
+The way round it: Liquid Panel carries the eight in `companions/` and, when it
 becomes the bar, copies them into the plugins folder beside itself and
 switches them on, the lock screen only if it is
 [asked for and may be used](#the-lock-screen). Each is Omarchy's own plugin with the drawing changed, so
@@ -405,12 +405,12 @@ rules, the same locking and authentication, and the same clipboard history,
 kept by Omarchy's own scripts in the same place. Where the frame is not showing
 (a fullscreen window, or another bar in use) each draws Omarchy's own card.
 
-They are switched off again, and Omarchy's own come back, when Liminal stops
+They are switched off again, and Omarchy's own come back, when Liquid Panel stops
 being the bar. If another plugin of yours already stands in for one of the
-eight built-ins, Liminal leaves that one alone, and a built-in you have
+eight built-ins, Liquid Panel leaves that one alone, and a built-in you have
 switched off yourself stays off. The menu companion puts a menu button on the
 bar, as Omarchy's own menu does. If you had taken the menu button off your
-bar, it is back with Liminal and stays when Liminal goes; drag it off Omarchy's
+bar, it is back with Liquid Panel and stays when Liquid Panel goes; drag it off Omarchy's
 bar again afterwards.
 
 ## What it changes
@@ -420,12 +420,12 @@ disabling keeps the companion folders (switched off) and your settings for
 next time.
 
 - **The bar in use.** Enabling the plugin sets `bar.id` in
-  `~/.config/omarchy/shell.json` to Liminal; disabling it, or
+  `~/.config/omarchy/shell.json` to Liquid Panel; disabling it, or
   `omarchy bar reset`, goes back to Omarchy's bar. That is the shell's doing.
-- **The shell's theme tokens, in memory.** Liminal adds its colors to the
+- **The shell's theme tokens, in memory.** Liquid Panel adds its colors to the
   layer the shell keeps for `~/.config/omarchy/shell.toml` overrides. No theme
   file and no `shell.toml` is written. Keys you set in your own `shell.toml`
-  are kept, except where Liminal sets the same key.
+  are kept, except where Liquid Panel sets the same key.
 - **Hyprland's blur settings and two layer rules, at run time**, while a glass
   style is on. Nothing is written to Hyprland's config. The blur settings in
   effect before are saved and put back.
@@ -435,98 +435,98 @@ next time.
   effect before are saved and put back, and the rule is switched off.
 - **Its rows in the Omarchy menu.** The menu has no way for a plugin to add
   rows, so they go where your own go: a block in
-  `~/.config/omarchy/extensions/omarchy-menu.jsonc`, between `// liminal:begin`
-  and `// liminal:end`, directly after the file's opening brace. Nothing
+  `~/.config/omarchy/extensions/omarchy-menu.jsonc`, between `// liquidpanel:begin`
+  and `// liquidpanel:end`, directly after the file's opening brace. Nothing
   else in the file is changed. If one
-  of the two lines goes missing, Liminal leaves the file exactly as it is
+  of the two lines goes missing, Liquid Panel leaves the file exactly as it is
   and says so in the shell's log, rather than guess which rows are yours.
   Delete what is left of the block and it is written again.
 - **One post-update hook, only while Update Automatically is on.** It is off
-  unless you turn it on, and then Liminal writes one small script,
-  `~/.config/omarchy/hooks/post-update.d/liminal-update`, which Omarchy runs
+  unless you turn it on, and then Liquid Panel writes one small script,
+  `~/.config/omarchy/hooks/post-update.d/liquidpanel-update`, which Omarchy runs
   late in `omarchy update`. Turning the switch off deletes it, and so does
-  disabling or removing Liminal; disabling keeps the setting, so enabling
-  Liminal again puts the script back. No other hook is touched, and a file
-  of that name that is not Liminal's is left as it is.
-- **Its settings**, under `bar.liminal` in `shell.json`. Only what differs
+  disabling or removing Liquid Panel; disabling keeps the setting, so enabling
+  Liquid Panel again puts the script back. No other hook is touched, and a file
+  of that name that is not Liquid Panel's is left as it is.
+- **Its settings**, under `bar.liquidpanel` in `shell.json`. Only what differs
   from the defaults is written, except `lockScreen`, which is written as
   `false` too once the switch has been used.
-- **Its own notes**, in `~/.local/state/liminal/`: a few small files. What it
+- **Its own notes**, in `~/.local/state/liquidpanel/`: a few small files. What it
   has told you, so that each notification is shown once; the record of the
   companion folders it made (`copies/`, a checksum each); whether this
-  machine had Liminal's lock screen before it became a switch; the version
+  machine had Liquid Panel's lock screen before it became a switch; the version
   the companions were last copied from; and, during an update, that the shell
   has yet to be restarted. Removed with the plugin.
 - **Seven plugin folders** beside its own, eight with the lock screen, and
   the shell's record of them in `shell.json` (`plugins`, `disabledPlugins`,
   `cloneSourceRestores`, and the menu button in `bar.layout`). The folders
-  are Liminal's doing; the record is the shell's, the same as for any plugin
-  switched on. A folder of one of those names that Liminal did not make, or
+  are Liquid Panel's doing; the record is the shell's, the same as for any plugin
+  switched on. A folder of one of those names that Liquid Panel did not make, or
   that was changed after it did, is never written to or deleted; while
-  Liminal is the bar it is still switched on and off with the others, except
-  the lock screen's, which is only used as the copy Liminal carries.
+  Liquid Panel is the bar it is still switched on and off with the others, except
+  the lock screen's, which is only used as the copy Liquid Panel carries.
 
 ## Remove
 
 ```bash
-omarchy plugin remove io.github.broken-branch.liminal
+omarchy plugin remove io.github.liquidpanel
 ```
 
 Omarchy's own bar, on-screen display, notifications, menu, dock, lock screen
 and pickers are back within a few seconds, with no restart, in the theme's own
 colors, and your own window gaps, borders and rounding. The companion
-folders, the menu rows, the blur rules, the `bar.liminal` settings and, if
+folders, the menu rows, the blur rules, the `bar.liquidpanel` settings and, if
 Update Automatically was on, its post-update hook go too. A companion folder
-you have edited, or one Liminal did not make, is switched off but not
+you have edited, or one Liquid Panel did not make, is switched off but not
 deleted, and a notification says how many were kept; delete those yourself
 if you do not want them.
 
-That clean-up is done by Liminal's frame as it is unloaded, so it happens
-when Liminal is the bar at the time. Removed while another bar is in use, the
-companion folders (switched off), the `bar.liminal` settings and
-`~/.local/state/liminal/` stay; delete the
-`io.github.broken-branch.liminal.*` folders in `~/.config/omarchy/plugins/`.
+That clean-up is done by Liquid Panel's frame as it is unloaded, so it happens
+when Liquid Panel is the bar at the time. Removed while another bar is in use, the
+companion folders (switched off), the `bar.liquidpanel` settings and
+`~/.local/state/liquidpanel/` stay; delete the
+`io.github.liquidpanel.*` folders in `~/.config/omarchy/plugins/`.
 
-`omarchy plugin disable io.github.broken-branch.liminal`, `omarchy bar reset`
+`omarchy plugin disable io.github.liquidpanel`, `omarchy bar reset`
 and `omarchy bar defaults` switch back to Omarchy's own in the same way and
 keep the files. The first two keep your settings; `omarchy bar defaults`
-resets the whole `bar` subtree, Liminal's settings with it.
+resets the whole `bar` subtree, Liquid Panel's settings with it.
 
 Removing it while the shell is not running leaves its pieces behind, because
-nothing of Liminal's runs then. To clear them by hand: remove the
-`io.github.broken-branch.liminal.*` plugins with `omarchy plugin remove`
+nothing of Liquid Panel's runs then. To clear them by hand: remove the
+`io.github.liquidpanel.*` plugins with `omarchy plugin remove`
 (it keeps a hidden backup copy of each folder, which can be deleted too),
-and delete the lines from `// liminal:begin` to `// liminal:end` in
+and delete the lines from `// liquidpanel:begin` to `// liquidpanel:end` in
 `~/.config/omarchy/extensions/omarchy-menu.jsonc`. If Update Automatically
-was on, delete `~/.config/omarchy/hooks/post-update.d/liminal-update`; left
+was on, delete `~/.config/omarchy/hooks/post-update.d/liquidpanel-update`; left
 there, it deletes itself at the next system update. The blur rules go with the
-next `hyprctl reload`. `~/.local/state/liminal/`, Liminal's own notes, can be
-deleted once the plugin is gone. Deleted while Liminal is installed, its
+next `hyprctl reload`. `~/.local/state/liquidpanel/`, Liquid Panel's own notes, can be
+deleted once the plugin is gone. Deleted while Liquid Panel is installed, its
 record of the companion folders goes with it: folders that are still the
-copies Liminal shipped are taken back onto the record, and any other is from
+copies Liquid Panel shipped are taken back onto the record, and any other is from
 then on treated as yours.
 
 ## Good to know
 
-- The styles come with the frame. With another bar in use, Liminal is off.
+- The styles come with the frame. With another bar in use, Liquid Panel is off.
 - The panels that open from bar widgets are still Omarchy's own: the frame
   draws the surface under them and clears the card's own background and
-  border. Omarchy has no setting for that, so Liminal reaches into the open
+  border. Omarchy has no setting for that, so Liquid Panel reaches into the open
   panel to do it. If a later Omarchy builds its panels differently, they show
   as Omarchy's own cards again and nothing else breaks.
 - The companions show in `omarchy plugin list` as seven plugins, eight with
-  the lock screen. Leave them to Liminal: it switches them on and off with
+  the lock screen. Leave them to Liquid Panel: it switches them on and off with
   the frame.
 - To change a companion, edit its folder in `~/.config/omarchy/plugins/`:
-  from then on Liminal treats it as yours and no update replaces it, which
-  also means it no longer gets Liminal's fixes. Delete the folder to get
-  Liminal's copy back. An edited lock screen folder is kept but not used;
+  from then on Liquid Panel treats it as yours and no update replaces it, which
+  also means it no longer gets Liquid Panel's fixes. Delete the folder to get
+  Liquid Panel's copy back. An edited lock screen folder is kept but not used;
   Omarchy's own lock screen is used instead.
 - Three things stay Omarchy's own cards in the middle of the screen: the
   password and fingerprint prompt (a plugin from outside Omarchy is not given
   authentication, and should not be), the image picker and the full-screen
   tools (speed tests, the Wi-Fi code, fingerprint enrolment), which cover the
-  whole screen and have no edge to join. The password prompt takes Liminal's
+  whole screen and have no edge to join. The password prompt takes Liquid Panel's
   colors; the others keep Omarchy's.
 - The drop-down console (Super + `) is a window, not part of the shell. It
   hangs flush under the bar and in solid reads as one piece with it; in the
@@ -552,7 +552,7 @@ then on treated as yours.
 
 - [Colors and glass](docs/colors-and-glass.md): how the colors are chosen,
   the blur and opacity each style uses, and what glass costs in power.
-- [Working on Liminal](docs/development.md): the tests, and what has been
+- [Working on Liquid Panel](docs/development.md): the tests, and what has been
   checked by hand.
 - [Changelog](CHANGELOG.md).
 
@@ -560,8 +560,8 @@ then on treated as yours.
 
 Open an [issue](https://github.com/edgleshadow/liquid-panel/issues) with your
 Omarchy version (`omarchy version`), the output of
-`omarchy-shell liminal status`, and any lines that mention `liminal` in the
-shell's log (`journalctl --user -b -t omarchy-shell | grep -i liminal`). To get back to
+`omarchy-shell liquidpanel status`, and any lines that mention `liquidpanel` in the
+shell's log (`journalctl --user -b -t omarchy-shell | grep -i liquidpanel`). To get back to
 Omarchy's own bar in the meantime: `omarchy bar reset`.
 
 ## Dependencies
@@ -576,7 +576,7 @@ Omarchy's own bar in the meantime: `omarchy bar reset`.
   (`omarchy menu select`, `omarchy menu input`) and picks from the screen
   with `hyprpicker`, the color picker Omarchy installs and binds to
   Super + Print. Without `hyprpicker` the Pick Color from Screen row is
-  hidden; `omarchy-shell liminal setColor` needs none of them.
+  hidden; `omarchy-shell liquidpanel setColor` needs none of them.
 - Optional: `nmcli`, `nordvpn` or `tailscale` for the VPN button's click;
   `inotifywait` (inotify-tools) makes the camera mark cheaper; `pw-dump` lets
   it see cameras opened through PipeWire.
@@ -592,7 +592,7 @@ Copyright (C) 2026 broken-branch. GPL-3.0-only: see [LICENSE](LICENSE).
 
 The frame is [Caelestia's](https://github.com/caelestia-dots/shell) screen
 frame, bar and liquid popouts, rebuilt for the Omarchy shell. caelestia-shell
-is GPL-3.0, which is why Liminal is too. Caelestia does the blob work in a C++
+is GPL-3.0, which is why Liquid Panel is too. Caelestia does the blob work in a C++
 Quickshell plugin; an Omarchy plugin is QML only, so here the shader runs in
 one `ShaderEffect` pass and the spring and the per-frame geometry are
 JavaScript. These files are ports or adaptations of Caelestia's:
@@ -624,8 +624,8 @@ From [Omarchy](https://omarchy.org/), which is MIT; its notice is in
   notifications, menu, dock, lock, emoji, reminder and clipboard plugins
   (`shell/plugins/osd`, `notifications`, `menu`, `dock`, `lock`, `emojis`,
   `reminders`, `clipboard`, and `shell/services/AppLibrary.qml` and
-  `AppSearch.js` in the dock), with the changes marked `Liminal:` in each
-  file. `Framed.qml` in four of them is Liminal's own.
+  `AppSearch.js` in the dock), with the changes marked `Liquid Panel:` in each
+  file. `Framed.qml` in four of them is Liquid Panel's own.
 
 The backgrounds seen behind the frame in the two previews are the themes'
 own, shown with credit to their sources:
@@ -650,4 +650,4 @@ is part of this repository or covered by its license.
 
 The styles (`style/`), the frame's own widgets (`bar/VpnButton.qml`,
 `CameraIndicator.qml`, `BatteryLabel.qml`), `overlays/Overlays.qml`, `bundle/`,
-the tests and everything else not listed above are Liminal's own.
+the tests and everything else not listed above are Liquid Panel's own.

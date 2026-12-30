@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // This is Omarchy's shell/plugins/clipboard/Clipboard.qml (Omarchy 4.6.3, MIT: see
-// LICENSE.omarchy), the clipboard manager, changed in one way: where the frame (Liminal) is
+// LICENSE.omarchy), the clipboard manager, changed in one way: where the frame (Liquid Panel) is
 // showing, its card slides up out of the frame's bottom edge on a panel the
 // frame draws, as the menu does, and slides back when it closes. Where the
 // frame is not showing (it is not the bar, or a fullscreen window has folded
 // it away) everything is Omarchy's own card. What it holds and does is
-// unchanged. The changes are marked "Liminal:" and Framed.qml is Liminal's.
+// unchanged. The changes are marked "Liquid Panel:" and Framed.qml is Liquid Panel's.
 
 import Quickshell
 import Quickshell.Io
@@ -43,7 +43,7 @@ Item {
   // Shares the [menu] surface tokens — themes that style the menu also
   // style the clipboard. Selected-row colors composed in the
   // singleton so consumers drop them straight into Rectangle bindings.
-  // Liminal: on the frame's panel it takes the frame's colours.
+  // Liquid Panel: on the frame's panel it takes the frame's colours.
   property color background: frame.held ? Commons.Color.bar.background : Commons.Color.menu.background
   property color foreground: frame.held ? Commons.Color.bar.text : Commons.Color.menu.text
   property color border: frame.held ? Commons.Color.bar.text : Commons.Color.menu.border
@@ -51,7 +51,7 @@ Item {
   property color scrim: Commons.Color.menu.scrim
   property color selectedBackground: frame.held ? Util.alpha(Commons.Color.bar.text, 0.1) : Commons.Color.menu.selectedBackground
   property color selectedText: frame.held ? Commons.Color.bar.text : Commons.Color.menu.selectedText
-  // Liminal: the patch under the cursor is rounded on the frame, as the menu's.
+  // Liquid Panel: the patch under the cursor is rounded on the frame, as the menu's.
   readonly property real patchRadius: frame.held ? Style.space(12) : root.cornerRadius
   readonly property int cornerRadius: Style.cornerRadius
   property string fontFamily: Style.font.menuFamily
@@ -514,7 +514,7 @@ Item {
     }
   }
 
-  // Liminal: the tie to the frame.
+  // Liquid Panel: the tie to the frame.
   Framed {
     id: frame
     owner: "clipboard"
@@ -526,7 +526,7 @@ Item {
 
   OverlayWindow {
     id: panel
-    // Liminal: on the frame the window outlives the card by the time the panel
+    // Liquid Panel: on the frame the window outlives the card by the time the panel
     // takes to slide back, without the keyboard and letting clicks through.
     shown: root.opened || frame.lingering
     shownKeyboardFocus: root.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -537,7 +537,7 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      // Liminal: Caelestia does not dim the screen behind its launcher.
+      // Liquid Panel: Caelestia does not dim the screen behind its launcher.
       color: frame.held ? "transparent" : root.scrim
     }
 
@@ -549,7 +549,7 @@ Item {
     BorderSurface {
       id: card
       width: root.cardWidth
-      // Liminal: on the frame the card has no surface of its own, stands on the
+      // Liquid Panel: on the frame the card has no surface of its own, stands on the
       // frame's bottom edge, and comes up from behind it.
       height: frame.held ? frame.fit(root.cardHeight) : root.cardHeight
       radius: root.cornerRadius

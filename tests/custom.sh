@@ -17,7 +17,7 @@
 set -uo pipefail
 
 plugin=$(realpath "$(dirname "$0")/..")
-out=$(realpath -m "${1:-${TMPDIR:-/tmp}/liminal-custom}")
+out=$(realpath -m "${1:-${TMPDIR:-/tmp}/liquidpanel-custom}")
 mkdir -p "$out"
 OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
 
@@ -121,7 +121,7 @@ ShellRoot {
     var copy = JSON.parse(JSON.stringify(root.stored))
     mutate(copy)
     root.stored = copy
-    if (root.styles) root.styles.source = copy.bar.liminal || ({})
+    if (root.styles) root.styles.source = copy.bar.liquidpanel || ({})
   }
 
   FloatingWindow {
@@ -141,7 +141,7 @@ ShellRoot {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 6
         textFormat: Text.PlainText
-        text: "Liminal  12:34  bar text"
+        text: "Liquid Panel  12:34  bar text"
         color: Commons.Color.bar.text
         font.family: Style.font.family
         font.pixelSize: 13
@@ -152,10 +152,10 @@ ShellRoot {
   IpcHandler {
     target: "harness"
 
-    function settings(): string { return JSON.stringify(root.stored.bar.liminal || ({})) }
+    function settings(): string { return JSON.stringify(root.stored.bar.liquidpanel || ({})) }
     function tokens(): string {
       var values = Commons.Color.userShellValues
-      return JSON.stringify({ background: values["bar.background"], alpha: values["bar.background-alpha"], text: values["bar.text"], style: values["liminal.style"], menu: values["menu.background-alpha"] })
+      return JSON.stringify({ background: values["bar.background"], alpha: values["bar.background-alpha"], text: values["bar.text"], style: values["liquidpanel.style"], menu: values["menu.background-alpha"] })
     }
     function shot(name: string): string {
       host.grabToImage(function(result) { result.saveToFile($(jq -Rn --arg p "$out" '$p') + "/" + name + ".png") })
@@ -209,126 +209,126 @@ check() {
 }
 settings() { call harness settings | jq -cS .; }
 token() { call harness tokens | jq -r ".$1"; }
-status() { call liminal status | jq -r "$1"; }
+status() { call liquidpanel status | jq -r "$1"; }
 menu_rows() { grep -v '^\s*//' "$work/home/.config/omarchy/extensions/omarchy-menu.jsonc" | sed -E ':a;N;$!ba;s/,(\s*[]}])/\1/g' | jq -r "$1"; }
 shot() { call harness shot "$1" >/dev/null; settle 0.4; }
 
 settle 1
-check "starts solid" "$(call liminal get)" "solid"
-check "no custom colour yet" "$(call liminal color)" ""
-check "cycling leaves custom out until it has a colour" "$(call liminal cycle; call liminal cycle; call liminal cycle; call liminal cycle)" $'light-glass\ndark-glass\nomarchy\nsolid'
+check "starts solid" "$(call liquidpanel get)" "solid"
+check "no custom colour yet" "$(call liquidpanel color)" ""
+check "cycling leaves custom out until it has a colour" "$(call liquidpanel cycle; call liquidpanel cycle; call liquidpanel cycle; call liquidpanel cycle)" $'light-glass\ndark-glass\nomarchy\nsolid'
 settle
 theme_bar=$(token background)
 shot 1-solid
 
 # A colour, solid.
-check "setColor answers with the colour" "$(call liminal setColor DEDACF)" "#dedacf"
+check "setColor answers with the colour" "$(call liquidpanel setColor DEDACF)" "#dedacf"
 settle
-check "and switches to custom" "$(call liminal get)" "custom"
+check "and switches to custom" "$(call liquidpanel get)" "custom"
 check "the settings hold the colour and the style" "$(settings)" '{"custom":{"color":"#dedacf"},"style":"custom"}'
 check "the shell is handed the colour, opaque" "$(token background) $(token alpha) $(token style)" "#dedacf 1 custom"
 check "with dark text on it" "$(status .light)" "true"
 check "no blur is asked of Hyprland for a solid colour" "$(tail -n1 "$work/hyprctl.log")" "off"
 shot 2-custom-solid
-check "a colour that is not one is refused" "$(call liminal setColor 'red; id')" "not a color; three or six hex digits, like #dedacf"
-check "and changes nothing" "$(call liminal color)" "#dedacf"
+check "a colour that is not one is refused" "$(call liquidpanel setColor 'red; id')" "not a color; three or six hex digits, like #dedacf"
+check "and changes nothing" "$(call liquidpanel color)" "#dedacf"
 
 # Glass, and how see-through.
-check "glass on" "$(call liminal setGlass on)" "on"
+check "glass on" "$(call liquidpanel setGlass on)" "on"
 settle
 check "glass is see-through at the default opacity" "$(token alpha)" "0.65"
 check "the menu's cards are thicker than the frame" "$(token menu)" "0.7"
 check "blur is asked of Hyprland" "$(tail -n1 "$work/hyprctl.log")" "on"
 shot 3-custom-glass
-check "setOpacity takes a percentage" "$(call liminal setOpacity 80%)" "0.8"
+check "setOpacity takes a percentage" "$(call liquidpanel setOpacity 80%)" "0.8"
 settle
 check "and the frame follows" "$(token alpha)" "0.8"
 check "the settings hold the glass and its opacity" "$(settings)" '{"custom":{"color":"#dedacf","glass":true,"opacity":0.8},"style":"custom"}'
-check "an opacity that is not one is refused" "$(call liminal setOpacity thick)" "a number from 35 to 100, or 0.35 to 1"
+check "an opacity that is not one is refused" "$(call liquidpanel setOpacity thick)" "a number from 35 to 100, or 0.35 to 1"
 
 # Favourites.
-check "saved as a favourite" "$(call liminal saveFavorite)" "saved"
-check "saving it again keeps the one" "$(call liminal saveFavorite)" "kept"
-check "it is the favourite in use" "$(call liminal favorite)" "0"
-call liminal setColor '#17212b' >/dev/null
-call liminal setOpacity 55 >/dev/null
+check "saved as a favourite" "$(call liquidpanel saveFavorite)" "saved"
+check "saving it again keeps the one" "$(call liquidpanel saveFavorite)" "kept"
+check "it is the favourite in use" "$(call liquidpanel favorite)" "0"
+call liquidpanel setColor '#17212b' >/dev/null
+call liquidpanel setOpacity 55 >/dev/null
 settle
 check "a dark colour gets light text" "$(status .light)" "false"
-check "a second favourite" "$(call liminal saveFavorite)" "saved"
+check "a second favourite" "$(call liquidpanel saveFavorite)" "saved"
 shot 4-custom-dark-glass
-call liminal setGlass off >/dev/null
-call liminal setColor '#3a5f4a' >/dev/null
-check "a third, solid" "$(call liminal saveFavorite)" "saved"
+call liquidpanel setGlass off >/dev/null
+call liquidpanel setColor '#3a5f4a' >/dev/null
+check "a third, solid" "$(call liquidpanel saveFavorite)" "saved"
 settle
-check "the favourites, in order" "$(call liminal favorites | jq -c .)" '[{"color":"#dedacf","glass":true,"opacity":0.8},{"color":"#17212b","glass":true,"opacity":0.55},{"color":"#3a5f4a"}]'
+check "the favourites, in order" "$(call liquidpanel favorites | jq -c .)" '[{"color":"#dedacf","glass":true,"opacity":0.8},{"color":"#17212b","glass":true,"opacity":0.55},{"color":"#3a5f4a"}]'
 check "the menu has a row for each" "$(menu_rows '[to_entries[] | select(.key | test("favorite-")) | .value.label] | join(" | ")')" "#dedacf, glass 80% | #17212b, glass 55% | #3a5f4a"
-check "and the colour and opacity in use on their rows" "$(menu_rows '."appearance.liminal.custom.enter".label + " | " + ."appearance.liminal.custom.opacity".label')" "Enter Color (#3a5f4a) | Glass Opacity (55%)"
-check "using the first brings its look back" "$(call liminal useFavorite 0; settle; token background; token alpha; call liminal favorite)" $'ok\n#dedacf\n0.8\n0'
-check "a favourite that is not there" "$(call liminal useFavorite 9)" "no such favorite"
-check "nor is one named by anything but a number" "$(call liminal useFavorite '0; id')" "no such favorite"
+check "and the colour and opacity in use on their rows" "$(menu_rows '."appearance.liquidpanel.custom.enter".label + " | " + ."appearance.liquidpanel.custom.opacity".label')" "Enter Color (#3a5f4a) | Glass Opacity (55%)"
+check "using the first brings its look back" "$(call liquidpanel useFavorite 0; settle; token background; token alpha; call liquidpanel favorite)" $'ok\n#dedacf\n0.8\n0'
+check "a favourite that is not there" "$(call liquidpanel useFavorite 9)" "no such favorite"
+check "nor is one named by anything but a number" "$(call liquidpanel useFavorite '0; id')" "no such favorite"
 
 # The prompts behind the menu rows, answered by the stand-ins.
 # With a line of chatter before it, as a later hyprpicker might print.
 printf 'selected at 10,10\n#3366CC\n' > "$work/picked"
-call liminal pick >/dev/null
+call liquidpanel pick >/dev/null
 settle 1
-check "a colour picked from the screen is the custom colour" "$(call liminal color)" "#3366cc"
+check "a colour picked from the screen is the custom colour" "$(call liquidpanel color)" "#3366cc"
 : > "$work/picked"
-call liminal pick >/dev/null
+call liquidpanel pick >/dev/null
 settle 1
-check "picking nothing (Escape) leaves it" "$(call liminal color)" "#3366cc"
+check "picking nothing (Escape) leaves it" "$(call liquidpanel color)" "#3366cc"
 printf ' aBc \n' > "$work/typed"
-call liminal enter >/dev/null
+call liquidpanel enter >/dev/null
 settle 0.6
-check "a colour typed in, three digits and no hash" "$(call liminal color)" "#aabbcc"
+check "a colour typed in, three digits and no hash" "$(call liquidpanel color)" "#aabbcc"
 printf 'purple\n' > "$work/typed"
-call liminal enter >/dev/null
+call liquidpanel enter >/dev/null
 settle 0.6
-check "one that is not a colour leaves it, and says so" "$(call liminal color) $(tail -n1 "$work/notify.log" 2>/dev/null | grep -c 'not a color')" "#aabbcc 1"
+check "one that is not a colour leaves it, and says so" "$(call liquidpanel color) $(tail -n1 "$work/notify.log" 2>/dev/null | grep -c 'not a color')" "#aabbcc 1"
 printf '0\n' > "$work/chosen"
-call liminal opacityMenu >/dev/null
+call liquidpanel opacityMenu >/dev/null
 settle 0.6
-check "an opacity from the list (its first, 40%)" "$(call liminal opacity)" "0.4"
+check "an opacity from the list (its first, 40%)" "$(call liquidpanel opacity)" "0.4"
 check "the list marks the one in use" "$(grep -c -- '--selected 80%' "$work/prompt.log")" "1"
 printf '1\n' > "$work/chosen"
-call liminal removeFavoriteMenu >/dev/null
+call liquidpanel removeFavoriteMenu >/dev/null
 settle 0.6
-check "the second favourite removed from its prompt" "$(call liminal favorites | jq -c '[.[].color]')" '["#dedacf","#3a5f4a"]'
-check "removeFavorite by place" "$(call liminal removeFavorite 0; call liminal favorites | jq -c '[.[].color]')" $'ok\n["#3a5f4a"]'
+check "the second favourite removed from its prompt" "$(call liquidpanel favorites | jq -c '[.[].color]')" '["#dedacf","#3a5f4a"]'
+check "removeFavorite by place" "$(call liquidpanel removeFavorite 0; call liquidpanel favorites | jq -c '[.[].color]')" $'ok\n["#3a5f4a"]'
 
 # What was asked for and what is on screen can differ: text has to stay
 # readable, so thin glass in a colour that fights it is thickened.
-call liminal setColor '#ff0000' >/dev/null
-call liminal setOpacity 40 >/dev/null
+call liquidpanel setColor '#ff0000' >/dev/null
+call liquidpanel setOpacity 40 >/dev/null
 settle
 check "thin red glass is thickened, and says so" "$(status '(.opacity.frame > 0.4 | tostring) + " " + (.contrast >= 4.5 | tostring) + " " + (.adjusted | map(select(test("thickened"))) | length | tostring)')" "true true 1"
-check "the setting is still what was asked for" "$(call liminal opacity)" "0.4"
+check "the setting is still what was asked for" "$(call liquidpanel opacity)" "0.4"
 shot 5-custom-red-glass
 
 # Back among the other styles.
-check "with a colour, cycling takes in custom" "$(call liminal set dark-glass; call liminal cycle; call liminal cycle; call liminal cycle)" $'ok\nomarchy\ncustom\nsolid'
+check "with a colour, cycling takes in custom" "$(call liquidpanel set dark-glass; call liquidpanel cycle; call liquidpanel cycle; call liquidpanel cycle)" $'ok\nomarchy\ncustom\nsolid'
 settle
 check "solid is the theme's own colour again" "$(token background) $(token style)" "$theme_bar solid"
-check "follow-omarchy is in use" "$(call liminal set omarchy; settle; call liminal get)" $'ok\nomarchy'
+check "follow-omarchy is in use" "$(call liquidpanel set omarchy; settle; call liquidpanel get)" $'ok\nomarchy'
 check "and it hands the shell no bar colour of its own" "$(token background) $(token style)" "null omarchy"
 check "and asks Hyprland for no blur" "$(tail -n1 "$work/hyprctl.log")" "off"
 check "the custom look is kept for next time" "$(settings | jq -c .custom)" '{"color":"#ff0000","glass":true,"opacity":0.4}'
-call liminal removeFavorite 0 >/dev/null
-call liminal set custom >/dev/null
-call liminal setGlass off >/dev/null
+call liquidpanel removeFavorite 0 >/dev/null
+call liquidpanel set custom >/dev/null
+call liquidpanel setGlass off >/dev/null
 settle
 check "no favourites left: no rows for them, and none to remove" "$(menu_rows '[keys[] | select(test("favorite-|remove"))] | length')" "0"
-check "the menu file still reads as a menu, with the Custom rows" "$(menu_rows '[keys[] | select(test("^appearance.liminal.custom"))] | length')" "10"
+check "the menu file still reads as a menu, with the Custom rows" "$(menu_rows '[keys[] | select(test("^appearance.liquidpanel.custom"))] | length')" "10"
 
 # The Lock Screen switch: a setting and its row in the menu. Nothing here
-# locks, and nothing of Liminal's lock screen is loaded.
-check "the lock screen switch starts off" "$(call liminal lockScreen)" "off"
-check "its row is in the menu, and toggles the setting" "$(menu_rows '."appearance.liminal.lock" | .label + " | " + .action')" "Lock Screen | omarchy-shell -q liminal setLockScreen toggle"
-check "switched on" "$(call liminal setLockScreen on; settle; call liminal lockScreen)" $'on\non'
+# locks, and nothing of Liquid Panel's lock screen is loaded.
+check "the lock screen switch starts off" "$(call liquidpanel lockScreen)" "off"
+check "its row is in the menu, and toggles the setting" "$(menu_rows '."appearance.liquidpanel.lock" | .label + " | " + .action')" "Lock Screen | omarchy-shell -q liquidpanel setLockScreen toggle"
+check "switched on" "$(call liquidpanel setLockScreen on; settle; call liquidpanel lockScreen)" $'on\non'
 check "the setting is written" "$(settings | jq -c .lockScreen) $(status .lockScreen)" "true true"
-check "toggled off" "$(call liminal setLockScreen toggle; settle; call liminal lockScreen)" $'off\noff'
+check "toggled off" "$(call liquidpanel setLockScreen toggle; settle; call liquidpanel lockScreen)" $'off\noff'
 check "off is written too, not dropped" "$(settings | jq -c .lockScreen)" "false"
-check "anything but on, off and toggle is refused" "$(call liminal setLockScreen 'on; id'; call liminal lockScreen)" $'one of: on, off, toggle\noff'
+check "anything but on, off and toggle is refused" "$(call liquidpanel setLockScreen 'on; id'; call liquidpanel lockScreen)" $'one of: on, off, toggle\noff'
 
 problems=$(grep -E "WARN|ERROR" "$work/log" | grep -F -e "$plugin" | sed -E 's/^ *(WARN|ERROR)[^:]*: //' | sort -u | head -20)
 kill "$pid" 2>/dev/null

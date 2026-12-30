@@ -14,7 +14,7 @@
 set -uo pipefail
 
 plugin=$(realpath "$(dirname "$0")/..")
-out=$(realpath -m "${1:-${TMPDIR:-/tmp}/liminal-look}")
+out=$(realpath -m "${1:-${TMPDIR:-/tmp}/liquidpanel-look}")
 mkdir -p "$out"
 edge=${2:-top}
 [[ $edge == left ]] || edge=top

@@ -39,7 +39,7 @@ Scope {
     screen: root.screen
     color: "transparent"
     surfaceFormat.opaque: false
-    WlrLayershell.namespace: "liminal-exclusion"
+    WlrLayershell.namespace: "liquidpanel-exclusion"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: Math.round(root.thickness)

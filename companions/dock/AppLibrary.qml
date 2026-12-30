@@ -5,13 +5,13 @@ import Quickshell.Wayland
 import qs.Commons
 import "AppSearch.js" as AppSearch
 
-// Liminal: this is Omarchy's shell/services/AppLibrary.qml (Omarchy 4.6.3, MIT:
+// Liquid Panel: this is Omarchy's shell/services/AppLibrary.qml (Omarchy 4.6.3, MIT:
 // see LICENSE.omarchy), with AppSearch.js beside it. Omarchy's dock uses the
 // shell's own library; a plugin that stands in for the dock is handed a shell
 // without one, so the dock carries this copy. It differs in one way: the
 // "Launching ..." message goes to the on-screen display over the shell's IPC
 // registry, since this plugin's shell may not summon it. The changes are
-// marked "Liminal:".
+// marked "Liquid Panel:".
 //
 // Shared desktop-application library: the sorted entry list with hidden-entry
 // filtering, the icon fallback index, launch feedback, and entry removal.
@@ -301,7 +301,7 @@ Item {
     launchDelay.stop()
     launchTimeout.stop()
     if (root.launchOsdOpen) {
-      // Liminal: over IPC (see the top of the file).
+      // Liquid Panel: over IPC (see the top of the file).
       try { IpcRegistry.call("osd", "close", []) } catch (e) {}
       root.launchOsdOpen = false
     }
@@ -420,7 +420,7 @@ Item {
 
   // A launch can answer with a bar panel, as Agent does before an agent is set
   // up, and the OSD has no business over an open panel either way.
-  // Liminal: the shell this plugin is handed does not say which panel is open, so
+  // Liquid Panel: the shell this plugin is handed does not say which panel is open, so
   // here this waits for nothing; the message then goes with its own timeout.
   Connections {
     target: root.shell ? root.shell.bar : null
@@ -435,7 +435,7 @@ Item {
     interval: 2000
     onTriggered: {
       if (root.toplevelCount() > root.launchToplevelCount || ToplevelManager.activeToplevel !== root.launchActiveToplevel) return
-      // Liminal: over IPC (see the top of the file).
+      // Liquid Panel: over IPC (see the top of the file).
       root.launchOsdOpen = true
       try { IpcRegistry.call("osd", "show", [JSON.stringify({ icon: "󱓞", message: root.launchOsdMessage, duration: launchTimeout.interval - launchDelay.interval })]) } catch (e) {}
     }

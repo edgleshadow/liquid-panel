@@ -49,7 +49,7 @@
   "vpn.on": "VPN connected: %1",
   "vpn.off": "VPN off",
   "vpn.connecting": "VPN connecting",
-  "vpn.none": "No VPN client found. Install one, or set liminal.vpnToggle in shell.json.",
+  "vpn.none": "No VPN client found. Install one, or set liquidpanel.vpnToggle in shell.json.",
   "camera.inUse": "Camera in use",
   "edit.button": "Edit"
 }

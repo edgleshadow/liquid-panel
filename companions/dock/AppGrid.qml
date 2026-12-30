@@ -7,13 +7,13 @@ import qs.Ui
 
 // Every app on one grid. Type to narrow it, arrows to move, Enter to launch.
 //
-// Liminal: where the frame is showing, the grid slides up out of the frame's
+// Liquid Panel: where the frame is showing, the grid slides up out of the frame's
 // bottom edge on a panel the frame draws, as the menu does, and takes the
-// frame's colours (Framed.qml). The changes are marked "Liminal:".
+// frame's colours (Framed.qml). The changes are marked "Liquid Panel:".
 Item {
   id: root
 
-  // Liminal: on the frame's panel the grid takes the frame's colours.
+  // Liquid Panel: on the frame's panel the grid takes the frame's colours.
   readonly property color surfaceColor: frame.held ? Commons.Color.bar.background : Commons.Color.menu.background
   readonly property color textColor: frame.held ? Commons.Color.bar.text : Commons.Color.menu.text
   readonly property color pickedColor: frame.held ? Util.alpha(Commons.Color.bar.text, 0.1) : Commons.Color.menu.selectedBackground
@@ -200,7 +200,7 @@ Item {
     }
   }
 
-  // Liminal: the tie to the frame. While an app is dragged toward the dock the
+  // Liquid Panel: the tie to the frame. While an app is dragged toward the dock the
   // grid gives the frame's bottom edge back, so the dock can come out.
   Framed {
     id: frame
@@ -213,7 +213,7 @@ Item {
 
   OverlayWindow {
     id: panel
-    // Liminal: on the frame the window outlives the grid by the time the panel
+    // Liquid Panel: on the frame the window outlives the grid by the time the panel
     // takes to slide back, without the keyboard and letting clicks through.
     shown: root.opened || frame.lingering
     shownKeyboardFocus: root.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -224,7 +224,7 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      // Liminal: Caelestia does not dim the screen behind its launcher.
+      // Liquid Panel: Caelestia does not dim the screen behind its launcher.
       color: frame.held ? "transparent" : Commons.Color.menu.scrim
       opacity: root.dragging ? 0 : 1
 
@@ -246,7 +246,7 @@ Item {
     BorderSurface {
       id: card
       width: root.cardWidth
-      // Liminal: on the frame the card has no surface of its own, stands on the
+      // Liquid Panel: on the frame the card has no surface of its own, stands on the
       // frame's bottom edge, and comes up from behind it.
       height: frame.held ? frame.fit(root.cardHeight) : root.cardHeight
       anchors.horizontalCenter: parent.horizontalCenter
@@ -539,7 +539,7 @@ Item {
         ? Math.max(Style.gapsOut, root.menuPoint.x - width)
         : Math.min(root.menuPoint.x, panel.width - width - Style.gapsOut)
       y: Math.min(root.menuPoint.y, panel.height - height - Style.gapsOut)
-      // Liminal: round like the panel it is on.
+      // Liquid Panel: round like the panel it is on.
       radius: root.patchRadius
       color: Commons.Color.popups.background
       borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Style.normalBorderWidth)

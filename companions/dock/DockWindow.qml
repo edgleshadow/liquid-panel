@@ -7,11 +7,11 @@ import qs.Commons as Commons
 import qs.Ui
 import "DockModel.js" as DockModel
 
-// Liminal: where the frame holds the dock (see Dock.qml), this window goes above
+// Liquid Panel: where the frame holds the dock (see Dock.qml), this window goes above
 // the frame's, the dock rests on the frame's inner edge with no shelf, tells
 // the frame where it is so the frame can draw the panel under it, and slides
 // in and out of the edge with Caelestia's motion. The changes are marked
-// "Liminal:".
+// "Liquid Panel:".
 //
 // One screen's dock. Mapped only while this screen is on a workspace that has
 // one, so a session with the tiled dock turned off holds no live layer surface
@@ -21,7 +21,7 @@ import "DockModel.js" as DockModel
 // back to a workspace that shows it.
 PanelWindow {
   id: window
-  // Liminal: and unmapped for a moment while it changes layer (see relayer).
+  // Liquid Panel: and unmapped for a moment while it changes layer (see relayer).
   visible: window.present && !window.relayering
   // Right-to-left languages read this window mirrored.
   Binding { target: window.contentItem; property: "LayoutMirroring.enabled"; value: Commons.I18n.rightToLeft }
@@ -30,7 +30,7 @@ PanelWindow {
 
   property var dock: null
 
-  // Liminal: whether the frame holds the dock on this screen, asked over the
+  // Liquid Panel: whether the frame holds the dock on this screen, asked over the
   // shell's IPC registry: "ok" where it does, "yield" while it does but the
   // menu has the bottom edge, nothing where it cannot (it is not the bar, or
   // a fullscreen window has folded it away).
@@ -41,7 +41,7 @@ PanelWindow {
   function syncFramed() {
     var answer = ""
     try {
-      var result = IpcRegistry.call("liminal-frame", "dockHolds", [screen ? String(screen.name) : ""])
+      var result = IpcRegistry.call("liquidpanel-frame", "dockHolds", [screen ? String(screen.name) : ""])
       if (result && result.ran === true) answer = String(result.output || "")
     } catch (e) {}
     framed = answer === "ok" || answer === "yield"
@@ -56,7 +56,7 @@ PanelWindow {
       hideTimer.restart()
     }
   }
-  // Liminal: where the dock is, for the frame to draw its panel under: the edge,
+  // Liquid Panel: where the dock is, for the frame to draw its panel under: the edge,
   // where the panel starts along it and how long it is (in this window, which
   // is the screen inside the frame), and how far out of the edge it has come.
   // No length takes the panel away.
@@ -67,7 +67,7 @@ PanelWindow {
     var on = window.framed && window.shown && !!name
     if (!on) {
       if (reportedScreen) {
-        try { IpcRegistry.call("liminal-frame", "dock", [reportedScreen, "", 0, 0, 0]) } catch (e) {}
+        try { IpcRegistry.call("liquidpanel-frame", "dock", [reportedScreen, "", 0, 0, 0]) } catch (e) {}
         reportedScreen = ""
       }
       return
@@ -79,13 +79,13 @@ PanelWindow {
     var spread = window.insertIndex >= 0 ? window.slotSize / 2 : 0
     var along = (window.vertical ? body.y : body.x) - window.framePadding - spread
     var length = (window.vertical ? body.height : body.width) + (window.framePadding + spread) * 2
-    try { IpcRegistry.call("liminal-frame", "dock", [name, window.position, along, length, Math.max(0, depth - body.tuck)]) } catch (e) {}
+    try { IpcRegistry.call("liquidpanel-frame", "dock", [name, window.position, along, length, Math.max(0, depth - body.tuck)]) } catch (e) {}
     reportedScreen = name
   }
   onFramedChanged: { relayer(); reportToFrame() }
   onInsertIndexChanged: reportToFrame()
 
-  // Liminal: the layer this window is on. It changes only while the window is
+  // Liquid Panel: the layer this window is on. It changes only while the window is
   // unmapped, so the surface is always made on its layer: Hyprland drops a
   // change of layer that reaches it while the surface is still being set up
   // (the dock and the frame start together, and the frame answers a moment
@@ -102,7 +102,7 @@ PanelWindow {
       window.relayering = false
     })
   }
-  Component.onDestruction: if (reportedScreen) { try { IpcRegistry.call("liminal-frame", "dock", [reportedScreen, "", 0, 0, 0]) } catch (e) {} }
+  Component.onDestruction: if (reportedScreen) { try { IpcRegistry.call("liquidpanel-frame", "dock", [reportedScreen, "", 0, 0, 0]) } catch (e) {} }
 
   readonly property string position: dock ? dock.position : "bottom"
   readonly property bool vertical: dock ? dock.vertical : false
@@ -155,7 +155,7 @@ PanelWindow {
   readonly property bool autohide: !!dock && (dock.visibility === "hidden" || fullscreenMode === 1 || (dock.visibility === "first-app" && occupied))
   property bool revealed: false
   readonly property bool menuOpen: menuItem !== null || settingsMenu
-  // Liminal: and it stands aside while the menu has the frame's bottom edge.
+  // Liquid Panel: and it stands aside while the menu has the frame's bottom edge.
   readonly property bool tucked: yielding || (autohide && !(revealed || menuOpen || dragging || movingDock || holdOpen || insertIndex >= 0))
   readonly property bool contentShown: shown && !tucked
 
@@ -223,7 +223,7 @@ PanelWindow {
   }
 
   onPositionChanged: {
-    reportToFrame() // Liminal
+    reportToFrame() // Liquid Panel
     if (!window.moveRequested) return
     window.moveRequested = false
     window.holdOpenBriefly()
@@ -317,7 +317,7 @@ PanelWindow {
 
   onWorkspaceIdChanged: if (dock) dock.readMode(workspaceId)
   onShownChanged: {
-    reportToFrame() // Liminal
+    reportToFrame() // Liquid Panel
     if (shown) return
     closeMenu()
     endMove()
@@ -325,7 +325,7 @@ PanelWindow {
   }
   Component.onCompleted: {
     if (dock) dock.readMode(workspaceId)
-    syncFramed() // Liminal
+    syncFramed() // Liquid Panel
   }
 
   function openMenu(item, slot) {
@@ -417,7 +417,7 @@ PanelWindow {
 
   color: "transparent"
   WlrLayershell.namespace: "omarchy-dock"
-  // Liminal: above the frame's window, which is on the top layer and would
+  // Liquid Panel: above the frame's window, which is on the top layer and would
   // otherwise draw its panel over the icons.
   WlrLayershell.layer: window.layer
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -525,7 +525,7 @@ PanelWindow {
       function onGlassyChanged() { Qt.callLater(shelf.place) }
     }
 
-    // Liminal: on the frame the panel is the frame's.
+    // Liquid Panel: on the frame the panel is the frame's.
     visible: !window.framed && on && window.present && body.tuck < window.slotSize + window.gap
     opacity: body.opacity
     color: Util.alpha(Commons.Color.background, 0.35)
@@ -540,7 +540,7 @@ PanelWindow {
     id: body
 
     // Dimmed while the dock is being dragged to another edge.
-    // Liminal: on the frame the icons fade as they go into the edge, as
+    // Liquid Panel: on the frame the icons fade as they go into the edge, as
     // Caelestia's panels do (`slots` below).
     readonly property real out: window.framed && tuckFull > 0 ? Math.max(0, Math.min(1, 1 - tuck / tuckFull)) : 1
     readonly property real tuckFull: window.slotSize + window.gap
@@ -593,7 +593,7 @@ PanelWindow {
     }
 
     onTuckTargetChanged: placeTuck()
-    // Liminal: tell the frame every time the dock moves or changes size.
+    // Liquid Panel: tell the frame every time the dock moves or changes size.
     onTuckChanged: window.reportToFrame()
     onXChanged: window.reportToFrame()
     onYChanged: window.reportToFrame()
@@ -617,7 +617,7 @@ PanelWindow {
       id: tuckMotion
       target: body
       property: "tuck"
-      // Liminal: on the frame, Caelestia's default spatial motion (config/Motion.js
+      // Liquid Panel: on the frame, Caelestia's default spatial motion (config/Motion.js
       // in the frame), which its panels come out of an edge and go back with.
       duration: Style.duration(window.framed ? 500 : tuckMotion.to > 0 ? 156 : 180)
       easing.type: window.framed ? Easing.BezierSpline : Easing.OutCubic
@@ -645,7 +645,7 @@ PanelWindow {
     Grid {
       id: slots
       anchors.centerIn: parent
-      opacity: body.out // Liminal
+      opacity: body.out // Liquid Panel
       columns: window.vertical ? 1 : appRepeater.count + 1
 
       AppsSlot {}
@@ -982,7 +982,7 @@ PanelWindow {
     height: menuColumn.implicitHeight + padding * 2
     x: window.popupX(window.menuSlot, menu)
     y: window.popupY(window.menuSlot, menu)
-    // Liminal: beside a dock that is part of the frame, a card with the
+    // Liquid Panel: beside a dock that is part of the frame, a card with the
     // frame's round corners and no outline of its own.
     radius: window.framed ? Style.space(12) : Style.cornerRadius
     color: Commons.Color.popups.background
@@ -1093,7 +1093,7 @@ PanelWindow {
     height: submenuColumn.implicitHeight + padding * 2
     x: window.submenuX(submenu)
     y: window.submenuY(row, submenu)
-    // Liminal: beside a dock that is part of the frame, a card with the
+    // Liquid Panel: beside a dock that is part of the frame, a card with the
     // frame's round corners and no outline of its own.
     radius: window.framed ? Style.space(12) : Style.cornerRadius
     color: Commons.Color.popups.background

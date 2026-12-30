@@ -37,7 +37,7 @@ function same(actual, expected, message) {
   check(JSON.stringify(actual) === JSON.stringify(expected), message + "\n  got      " + JSON.stringify(actual) + "\n  expected " + JSON.stringify(expected))
 }
 
-const work = mkdtempSync(join(tmpdir(), "liminal-logic-"))
+const work = mkdtempSync(join(tmpdir(), "liquidpanel-logic-"))
 process.on("exit", () => rmSync(work, { recursive: true, force: true }))
 
 // ---------------------------------------------------------------- settings
@@ -46,20 +46,20 @@ const Settings = load("style/Settings.js", ["KEY", "store", "isList", "lockSetti
 {
   let config = { bar: { id: "x" } }
   Settings.store(config, "style", "dark-glass", "solid")
-  same(config, { bar: { id: "x", liminal: { style: "dark-glass" } } }, "store: a setting that is not the default is written")
+  same(config, { bar: { id: "x", liquidpanel: { style: "dark-glass" } } }, "store: a setting that is not the default is written")
 
   Settings.store(config, "shadow", false, true)
-  same(config.bar.liminal, { style: "dark-glass", shadow: false }, "store: a second setting keeps the first")
+  same(config.bar.liquidpanel, { style: "dark-glass", shadow: false }, "store: a second setting keeps the first")
 
   Settings.store(config, "style", "solid", "solid")
-  same(config.bar.liminal, { shadow: false }, "store: the default is dropped, not written")
+  same(config.bar.liquidpanel, { shadow: false }, "store: the default is dropped, not written")
 
   Settings.store(config, "shadow", true, true)
   same(config, { bar: { id: "x" } }, "store: the object goes once it is empty")
 
-  config = { bar: { liminal: ["not", "an", "object"] } }
+  config = { bar: { liquidpanel: ["not", "an", "object"] } }
   Settings.store(config, "style", "light-glass", "solid")
-  same(config.bar.liminal, { style: "light-glass" }, "store: a liminal that is not an object is replaced")
+  same(config.bar.liquidpanel, { style: "light-glass" }, "store: a liquidpanel that is not an object is replaced")
 
   for (const broken of [null, {}, { bar: null }, { bar: "top" }]) {
     const before = JSON.stringify(broken)
@@ -84,22 +84,22 @@ const Settings = load("style/Settings.js", ["KEY", "store", "isList", "lockSetti
 
   let config = { bar: { id: "x" } }
   Settings.storeLock(config, true)
-  same(config, { bar: { id: "x", liminal: { lockScreen: true } } }, "lock screen: turned on is written")
+  same(config, { bar: { id: "x", liquidpanel: { lockScreen: true } } }, "lock screen: turned on is written")
   Settings.storeLock(config, false)
-  same(config.bar.liminal, { lockScreen: false }, "lock screen: turned off is written too, not dropped")
-  check(Settings.lockSetting(config.bar.liminal) === "off", "lock screen: and reads as off, not as nothing said")
+  same(config.bar.liquidpanel, { lockScreen: false }, "lock screen: turned off is written too, not dropped")
+  check(Settings.lockSetting(config.bar.liquidpanel) === "off", "lock screen: and reads as off, not as nothing said")
 
-  config = { bar: { liminal: { style: "dark-glass", companions: ["osd", "menu"] } } }
+  config = { bar: { liquidpanel: { style: "dark-glass", companions: ["osd", "menu"] } } }
   Settings.storeLock(config, true)
-  same(config.bar.liminal, { style: "dark-glass", companions: ["osd", "menu", "lock"], lockScreen: true }, "lock screen: turned on with a list of companions adds lock to the list")
-  check(Settings.lockSetting(config.bar.liminal) === "on", "lock screen: so the list agrees")
+  same(config.bar.liquidpanel, { style: "dark-glass", companions: ["osd", "menu", "lock"], lockScreen: true }, "lock screen: turned on with a list of companions adds lock to the list")
+  check(Settings.lockSetting(config.bar.liquidpanel) === "on", "lock screen: so the list agrees")
   Settings.storeLock(config, true)
-  same(config.bar.liminal.companions, ["osd", "menu", "lock"], "lock screen: turned on twice names it once")
+  same(config.bar.liquidpanel.companions, ["osd", "menu", "lock"], "lock screen: turned on twice names it once")
   Settings.storeLock(config, false)
-  same(config.bar.liminal, { style: "dark-glass", companions: ["osd", "menu"], lockScreen: false }, "lock screen: turned off takes it out of the list")
-  config = { bar: { liminal: { companions: false } } }
+  same(config.bar.liquidpanel, { style: "dark-glass", companions: ["osd", "menu"], lockScreen: false }, "lock screen: turned off takes it out of the list")
+  config = { bar: { liquidpanel: { companions: false } } }
   Settings.storeLock(config, true)
-  same(config.bar.liminal, { companions: false, lockScreen: true }, "lock screen: companions false is left as it is")
+  same(config.bar.liquidpanel, { companions: false, lockScreen: true }, "lock screen: companions false is left as it is")
 
   for (const broken of [null, {}, { bar: null }, { bar: "top" }]) {
     const before = JSON.stringify(broken)
@@ -129,24 +129,24 @@ function run(file, blockText) {
   // So are the labels of the favourites' rows.
   const plainFavorites = ["#dedacf", "#17212b, glass 60%"]
   const awkwardFavorites = ["`touch " + join(work, "pwned") + "`", "' ; id ; '", '"']
-  const styleRows = ["appearance.liminal", "appearance.liminal.solid", "appearance.liminal.light-glass", "appearance.liminal.dark-glass", "appearance.liminal.omarchy"]
-  const customRows = ["appearance.liminal.custom", "appearance.liminal.custom.use", "appearance.liminal.custom.pick", "appearance.liminal.custom.enter",
-    "appearance.liminal.custom.glass", "appearance.liminal.custom.opacity", "appearance.liminal.custom.save"]
-  const borderSettingsRows = ["appearance.liminal.custom.border-settings", "appearance.liminal.custom.border-settings.border", "appearance.liminal.custom.border-settings.corner-radius"]
-  const fixedAction = /^omarchy-shell -q liminal (set (solid|light-glass|dark-glass|omarchy|custom)|setEditing toggle|setBattery toggle|setAutoUpdate toggle|setLockScreen toggle|borderMenu|cornerRadiusMenu|pick|enter|setGlass toggle|opacityMenu|saveFavorite|removeFavoriteMenu|useFavorite \d+)$/
-  const fixedCheck = /^\[\[ \$\(omarchy-shell liminal (get|glass|editing|battery|autoUpdate|lockScreen|favorite) 2>\/dev\/null\) == "(solid|light-glass|dark-glass|omarchy|custom|on|\d+)" \]\]$/
+  const styleRows = ["appearance.liquidpanel", "appearance.liquidpanel.solid", "appearance.liquidpanel.light-glass", "appearance.liquidpanel.dark-glass", "appearance.liquidpanel.omarchy"]
+  const customRows = ["appearance.liquidpanel.custom", "appearance.liquidpanel.custom.use", "appearance.liquidpanel.custom.pick", "appearance.liquidpanel.custom.enter",
+    "appearance.liquidpanel.custom.glass", "appearance.liquidpanel.custom.opacity", "appearance.liquidpanel.custom.save"]
+  const borderSettingsRows = ["appearance.liquidpanel.custom.border-settings", "appearance.liquidpanel.custom.border-settings.border", "appearance.liquidpanel.custom.border-settings.corner-radius"]
+  const fixedAction = /^omarchy-shell -q liquidpanel (set (solid|light-glass|dark-glass|omarchy|custom)|setEditing toggle|setBattery toggle|setAutoUpdate toggle|setLockScreen toggle|borderMenu|cornerRadiusMenu|pick|enter|setGlass toggle|opacityMenu|saveFavorite|removeFavoriteMenu|useFavorite \d+)$/
+  const fixedCheck = /^\[\[ \$\(omarchy-shell liquidpanel (get|glass|editing|battery|autoUpdate|lockScreen|favorite) 2>\/dev\/null\) == "(solid|light-glass|dark-glass|omarchy|custom|on|\d+)" \]\]$/
 
   {
     const rows = parseMenu("{\n" + Menu.block(plain) + "\n}")
-    same(Object.keys(rows), styleRows.concat(customRows, borderSettingsRows, ["appearance.liminal.edit", "appearance.liminal.battery", "appearance.liminal.update", "appearance.liminal.lock"]), "no favourites: the styles, the Custom rows with Border Settings and its border and corner radius rows, and the edit, battery, update and lock rows")
-    check(rows["appearance.liminal.lock"].label === "Lock Screen" && rows["appearance.liminal.lock"].action === "omarchy-shell -q liminal setLockScreen toggle" && rows["appearance.liminal.lock"].checked === '[[ $(omarchy-shell liminal lockScreen 2>/dev/null) == "on" ]]', "Lock Screen is a switch: its row toggles the setting and is checked while it is on")
+    same(Object.keys(rows), styleRows.concat(customRows, borderSettingsRows, ["appearance.liquidpanel.edit", "appearance.liquidpanel.battery", "appearance.liquidpanel.update", "appearance.liquidpanel.lock"]), "no favourites: the styles, the Custom rows with Border Settings and its border and corner radius rows, and the edit, battery, update and lock rows")
+    check(rows["appearance.liquidpanel.lock"].label === "Lock Screen" && rows["appearance.liquidpanel.lock"].action === "omarchy-shell -q liquidpanel setLockScreen toggle" && rows["appearance.liquidpanel.lock"].checked === '[[ $(omarchy-shell liquidpanel lockScreen 2>/dev/null) == "on" ]]', "Lock Screen is a switch: its row toggles the setting and is checked while it is on")
     check(!Object.values(rows).some(row => /(^|\s)lock lock(\s|$)/.test(String(row.action || "") + " " + String(row.checked || ""))), "no row locks the screen")
-    check(rows["appearance.liminal.update"].label === "Update Automatically" && rows["appearance.liminal.update"].action === "omarchy-shell -q liminal setAutoUpdate toggle" && rows["appearance.liminal.update"].checked === '[[ $(omarchy-shell liminal autoUpdate 2>/dev/null) == "on" ]]', "Update Automatically is a switch: its row toggles it and is checked while it is on")
-    check(rows["appearance.liminal.edit"].label === "Edit" && rows["appearance.liminal.edit"].action === "omarchy-shell -q liminal setEditing toggle" && rows["appearance.liminal.edit"].checked === '[[ $(omarchy-shell liminal editing 2>/dev/null) == "on" ]]', "Edit is a switch: its row toggles editing and is checked while it is on")
-    check(!rows["appearance.liminal.custom.border-settings"].action && rows["appearance.liminal.custom.border-settings"].label === "Border Settings", "Border Settings is a submenu at the end of Custom, holding the border rows")
-    check(rows["appearance.liminal.custom.border-settings.border"].label === "Border (10px)" && rows["appearance.liminal.custom.border-settings.border"].action === "omarchy-shell -q liminal borderMenu" && !rows["appearance.liminal.custom.border-settings.border"].checked, "Border: its row opens the border choices and its label says the width in use")
-    check(rows["appearance.liminal.custom.border-settings.corner-radius"].label === "Corner Radius (25px)" && rows["appearance.liminal.custom.border-settings.corner-radius"].action === "omarchy-shell -q liminal cornerRadiusMenu" && !rows["appearance.liminal.custom.border-settings.corner-radius"].checked, "Corner Radius: its row opens the corner radius choices and its label says the radius in use")
-    check(!rows["appearance.liminal.custom"].action && rows["appearance.liminal.custom.use"].action === "omarchy-shell -q liminal set custom", "Custom is a submenu, and its first row switches to it")
+    check(rows["appearance.liquidpanel.update"].label === "Update Automatically" && rows["appearance.liquidpanel.update"].action === "omarchy-shell -q liquidpanel setAutoUpdate toggle" && rows["appearance.liquidpanel.update"].checked === '[[ $(omarchy-shell liquidpanel autoUpdate 2>/dev/null) == "on" ]]', "Update Automatically is a switch: its row toggles it and is checked while it is on")
+    check(rows["appearance.liquidpanel.edit"].label === "Edit" && rows["appearance.liquidpanel.edit"].action === "omarchy-shell -q liquidpanel setEditing toggle" && rows["appearance.liquidpanel.edit"].checked === '[[ $(omarchy-shell liquidpanel editing 2>/dev/null) == "on" ]]', "Edit is a switch: its row toggles editing and is checked while it is on")
+    check(!rows["appearance.liquidpanel.custom.border-settings"].action && rows["appearance.liquidpanel.custom.border-settings"].label === "Border Settings", "Border Settings is a submenu at the end of Custom, holding the border rows")
+    check(rows["appearance.liquidpanel.custom.border-settings.border"].label === "Border (10px)" && rows["appearance.liquidpanel.custom.border-settings.border"].action === "omarchy-shell -q liquidpanel borderMenu" && !rows["appearance.liquidpanel.custom.border-settings.border"].checked, "Border: its row opens the border choices and its label says the width in use")
+    check(rows["appearance.liquidpanel.custom.border-settings.corner-radius"].label === "Corner Radius (25px)" && rows["appearance.liquidpanel.custom.border-settings.corner-radius"].action === "omarchy-shell -q liquidpanel cornerRadiusMenu" && !rows["appearance.liquidpanel.custom.border-settings.corner-radius"].checked, "Corner Radius: its row opens the corner radius choices and its label says the radius in use")
+    check(!rows["appearance.liquidpanel.custom"].action && rows["appearance.liquidpanel.custom.use"].action === "omarchy-shell -q liquidpanel set custom", "Custom is a submenu, and its first row switches to it")
   }
 
   for (const [name, labels, favorites] of [["plain", plain, plainFavorites], ["awkward", awkward, awkwardFavorites]]) {
@@ -155,13 +155,13 @@ function run(file, blockText) {
     check(lines[0].includes(Menu.BEGIN) && lines[lines.length - 1].includes(Menu.END), name + ": block starts and ends with its markers")
     check(lines.slice(1, -1).every(line => line.endsWith(",")), name + ": every row is one line that ends in a comma")
     const rows = parseMenu("{\n" + block + "\n}")
-    const favoriteRows = favorites.map((_, index) => "appearance.liminal.custom.favorite-" + index)
-    same(Object.keys(rows), styleRows.concat(customRows, favoriteRows, ["appearance.liminal.custom.remove"], borderSettingsRows, ["appearance.liminal.edit", "appearance.liminal.battery", "appearance.liminal.update", "appearance.liminal.lock"]), name + ": the styles, the Custom rows, a row per favourite, the remove row, Border Settings with its border and corner radius rows, and the edit, battery, update and lock rows")
-    check(rows["appearance.liminal"].label === labels.title && rows["appearance.liminal.dark-glass"].label === labels.darkGlass && rows["appearance.liminal.omarchy"].label === labels.omarchy && rows["appearance.liminal.custom.save"].label === labels.save, name + ": labels come through unchanged")
-    check(favorites.every((label, index) => rows[favoriteRows[index]].label === label && rows[favoriteRows[index]].action === "omarchy-shell -q liminal useFavorite " + index), name + ": a favourite's row carries its label and runs it by its place in the list")
+    const favoriteRows = favorites.map((_, index) => "appearance.liquidpanel.custom.favorite-" + index)
+    same(Object.keys(rows), styleRows.concat(customRows, favoriteRows, ["appearance.liquidpanel.custom.remove"], borderSettingsRows, ["appearance.liquidpanel.edit", "appearance.liquidpanel.battery", "appearance.liquidpanel.update", "appearance.liquidpanel.lock"]), name + ": the styles, the Custom rows, a row per favourite, the remove row, Border Settings with its border and corner radius rows, and the edit, battery, update and lock rows")
+    check(rows["appearance.liquidpanel"].label === labels.title && rows["appearance.liquidpanel.dark-glass"].label === labels.darkGlass && rows["appearance.liquidpanel.omarchy"].label === labels.omarchy && rows["appearance.liquidpanel.custom.save"].label === labels.save, name + ": labels come through unchanged")
+    check(favorites.every((label, index) => rows[favoriteRows[index]].label === label && rows[favoriteRows[index]].action === "omarchy-shell -q liquidpanel useFavorite " + index), name + ": a favourite's row carries its label and runs it by its place in the list")
     check(Object.values(rows).every(row => !row.action || fixedAction.test(row.action)), name + ": actions are fixed commands, with nothing from a label in them")
     check(Object.values(rows).every(row => !row.checked || fixedCheck.test(row.checked)), name + ": so are the check-mark tests")
-    same(Object.entries(rows).filter(([, row]) => row.when).map(([id, row]) => id + " " + row.when), ["appearance.liminal.custom.pick omarchy-cmd-present hyprpicker"], name + ": the screen picker's row is there only when hyprpicker is")
+    same(Object.entries(rows).filter(([, row]) => row.when).map(([id, row]) => id + " " + row.when), ["appearance.liquidpanel.custom.pick omarchy-cmd-present hyprpicker"], name + ": the screen picker's row is there only when hyprpicker is")
 
     // Into a user's file that already has rows and comments of its own.
     const file = join(work, name + "-menu.jsonc")
@@ -170,7 +170,7 @@ function run(file, blockText) {
     check(run(file, block).status === 0, name + ": script adds the block")
     const added = readFileSync(file, "utf8")
     const parsed = parseMenu(added)
-    check(parsed["tools.mine"] && parsed["tools.other"] && parsed["appearance.liminal.solid"], name + ": the user's rows and Liminal's are all there")
+    check(parsed["tools.mine"] && parsed["tools.other"] && parsed["appearance.liquidpanel.solid"], name + ": the user's rows and Liquid Panel's are all there")
     check(added.split(Menu.BEGIN).length === 2, name + ": one block")
 
     const stamp = statSync(file).mtimeMs
@@ -180,7 +180,7 @@ function run(file, blockText) {
 
     run(file, Menu.block(Object.assign({}, labels, { title: "Renamed" })))
     const renamed = readFileSync(file, "utf8")
-    check(renamed.split(Menu.BEGIN).length === 2 && parseMenu(renamed)["appearance.liminal"].label === "Renamed", name + ": a new block replaces the old one")
+    check(renamed.split(Menu.BEGIN).length === 2 && parseMenu(renamed)["appearance.liquidpanel"].label === "Renamed", name + ": a new block replaces the old one")
 
     check(run(file).status === 0, name + ": script removes the block")
     check(readFileSync(file, "utf8") === original, name + ": removal leaves the file byte for byte as it was")
@@ -192,7 +192,7 @@ function run(file, blockText) {
   run(fresh)
   check(!existsSync(fresh), "removing from a file that is not there creates nothing")
   run(fresh, Menu.block(plain))
-  check(existsSync(fresh) && parseMenu(readFileSync(fresh, "utf8"))["appearance.liminal.solid"], "adding creates the file")
+  check(existsSync(fresh) && parseMenu(readFileSync(fresh, "utf8"))["appearance.liquidpanel.solid"], "adding creates the file")
 
   // A symlinked file stays a symlink.
   const target = join(work, "target.jsonc")
@@ -208,8 +208,8 @@ function run(file, blockText) {
   // have anything of theirs below it, and an end marker alone says nothing
   // about where the rows above it start, so nothing is cut or written.
   for (const [what, broken] of [
-    ["an end marker deleted", '{\n  ' + Menu.BEGIN + '\n  "appearance.liminal": { "label": "Liminal" },\n  "tools.mine": { "label": "Mine" },\n}\n'],
-    ["a begin marker deleted", '{\n  "appearance.liminal": { "label": "Liminal" },\n  ' + Menu.END + '\n  "tools.mine": { "label": "Mine" },\n}\n'],
+    ["an end marker deleted", '{\n  ' + Menu.BEGIN + '\n  "appearance.liquidpanel": { "label": "Liquid Panel" },\n  "tools.mine": { "label": "Mine" },\n}\n'],
+    ["a begin marker deleted", '{\n  "appearance.liquidpanel": { "label": "Liquid Panel" },\n  ' + Menu.END + '\n  "tools.mine": { "label": "Mine" },\n}\n'],
     ["the markers swapped", '{\n  ' + Menu.END + '\n  "tools.mine": { "label": "Mine" },\n  ' + Menu.BEGIN + '\n  "tools.other": { "label": "Other" },\n}\n']
   ]) {
     const file = join(work, "unpaired.jsonc")
@@ -232,10 +232,10 @@ function run(file, blockText) {
     writeFileSync(file, original)
     check(run(file, Menu.block(plain)).status === 0, what + ": script adds the block")
     const rows = parseMenu(readFileSync(file, "utf8"))
-    check(rows["appearance.liminal.solid"] && (original === "{}\n" || rows["tools.mine"]), what + ": Liminal's rows and the user's are all there")
+    check(rows["appearance.liquidpanel.solid"] && (original === "{}\n" || rows["tools.mine"]), what + ": Liquid Panel's rows and the user's are all there")
     run(file, Menu.block(plain))
     check(readFileSync(file, "utf8").split(Menu.BEGIN).length === 2, what + ": one block, however often it is added")
-    check(run(file).status === 0 && !readFileSync(file, "utf8").includes(Menu.BEGIN) && (original === "{}\n" || parseMenu(readFileSync(file, "utf8"))["tools.mine"]), what + ": removal takes only Liminal's rows")
+    check(run(file).status === 0 && !readFileSync(file, "utf8").includes(Menu.BEGIN) && (original === "{}\n" || parseMenu(readFileSync(file, "utf8"))["tools.mine"]), what + ": removal takes only Liquid Panel's rows")
   }
 
   // Not a menu at all: nothing is added, and the file is left alone.
@@ -250,7 +250,7 @@ function run(file, blockText) {
   writeFileSync(untouched, '{ "a": {} }\n')
   const before = statSync(untouched).mtimeMs
   run(untouched)
-  check(statSync(untouched).mtimeMs === before, "a file without Liminal's rows is not rewritten on removal")
+  check(statSync(untouched).mtimeMs === before, "a file without Liquid Panel's rows is not rewritten on removal")
 }
 
 // --------------------------------------------------------------- vpn links
@@ -321,7 +321,7 @@ const Custom = load("style/Custom.js", ["DEFAULT_OPACITY", "MIN_OPACITY", "MAX_F
   const config = { bar: { id: "x" } }
   Settings.store(config, "custom", Custom.stored({ color: "#dedacf", glass: true, opacity: 0.7 }), null)
   Settings.store(config, "favorites", list, null)
-  same(config.bar.liminal, { custom: { color: "#dedacf", glass: true, opacity: 0.7 }, favorites: list }, "store: the custom look and the favourites are written")
+  same(config.bar.liquidpanel, { custom: { color: "#dedacf", glass: true, opacity: 0.7 }, favorites: list }, "store: the custom look and the favourites are written")
   Settings.store(config, "custom", Custom.stored(Custom.normalize(null)), null)
   Settings.store(config, "favorites", null, null)
   same(config, { bar: { id: "x" } }, "store: and gone again once they are the defaults")
@@ -360,7 +360,7 @@ local function flatten(prefix, value)
 end
 local function boot()
   settings, rules = fresh(), {}
-  _G.__liminal = nil
+  _G.__liquidpanel = nil
   _G.hl = {
     get_config = function(key) return settings[key] end,
     config = function(value) flatten("", value) end,

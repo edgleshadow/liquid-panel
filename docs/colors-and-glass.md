@@ -1,10 +1,10 @@
 # Colors and glass
 
-How Liminal picks its colors, what the glass styles set in Hyprland, and what glass costs in power. Part of [Liminal](../README.md).
+How Liquid Panel picks its colors, what the glass styles set in Hyprland, and what glass costs in power. Part of [Liquid Panel](../README.md).
 
 ## How the colors are chosen
 
-Liminal reads four colors from the active theme (background, foreground,
+Liquid Panel reads four colors from the active theme (background, foreground,
 accent, urgent) and the bar color the theme names, if it names one. It reads
 them again whenever the theme changes.
 
@@ -18,11 +18,11 @@ them again whenever the theme changes.
 
 Follow Omarchy sets no colours at all: the bar, popups, notifications,
 menu, prompts and lock screen keep the opacities their theme gives them in
-the shell too, and Liminal asks Hyprland for no blur beyond what the theme
+the shell too, and Liquid Panel asks Hyprland for no blur beyond what the theme
 already has.
 
 Glass lets the desktop show through, so text has to stay readable over
-whatever is behind it. Liminal works out the contrast against the worst case (a
+whatever is behind it. Liquid Panel works out the contrast against the worst case (a
 bright backdrop behind dark glass, a black one behind light glass) and keeps
 text at 4.5:1 or better, the WCAG AA level for body text. When a theme's
 colors fall short it adjusts, in this order, and stops as soon as the text is
@@ -41,7 +41,7 @@ mostly needs thickening in mid-tones and saturated colors (a red, a mid
 gray), where neither black nor white text survives the desktop showing
 through; pale and dark colors hold at the opacity you ask for.
 
-`omarchy-shell liminal status` lists what was adjusted under `adjusted`, and
+`omarchy-shell liquidpanel status` lists what was adjusted under `adjusted`, and
 the opacities in use under `opacity`.
 
 ## Glass settings
@@ -113,7 +113,7 @@ To measure it on your own machine, unplugged for the battery's own reading
 with Omarchy's `owe`; on other hardware it needs its sensor path changed):
 
 ```bash
-~/.config/omarchy/plugins/io.github.broken-branch.liminal/tests/measure-power.sh
+~/.config/omarchy/plugins/io.github.liquidpanel/tests/measure-power.sh
 ```
 
 It cycles the three styles for about six minutes and puts your style back.

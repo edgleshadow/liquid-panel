@@ -210,10 +210,10 @@ check(Palette.nextStyle("dark-glass", true) === "omarchy" && Palette.nextStyle("
 check(Palette.nextStyle("custom") === "solid" && Palette.nextStyle("dark-glass") === "omarchy", "without one, cycling takes in follow-omarchy and leaves custom for solid, never landing on it")
 check(Palette.isStyle("omarchy") && Palette.normalizeStyle("omarchy") === "omarchy", "follow-omarchy is a style")
 {
-  // Follow Omarchy sets nothing of Liminal's own: whatever theme is active,
+  // Follow Omarchy sets nothing of Liquid Panel's own: whatever theme is active,
   // its tint is that theme's bar colour and the shell keeps its own tokens.
   const dark = Palette.compute("omarchy", { background: "#101315", foreground: "#cacccc", accent: "#88ccff", urgent: "#aa5555", bar: "#112233" }, {})
-  check(dark.style === "omarchy" && !dark.glass && Object.keys(dark.values).length === 0 && dark.adjusted.length === 0, "follow-omarchy: no colours of Liminal's own on a dark theme")
+  check(dark.style === "omarchy" && !dark.glass && Object.keys(dark.values).length === 0 && dark.adjusted.length === 0, "follow-omarchy: no colours of Liquid Panel's own on a dark theme")
   check(dark.tint === "#112233", "follow-omarchy: tint is the theme's bar colour")
   const pale = Palette.compute("omarchy", { background: "#f2ede4", foreground: "#222222", accent: "#aa4422", urgent: "#aa2222" }, {})
   check(pale.tint === "#f2ede4" && Object.keys(pale.values).length === 0, "follow-omarchy: without a bar colour it is the theme's background, on a pale theme too")

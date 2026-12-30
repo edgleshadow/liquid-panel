@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# Writes bundle/shipped.sums: the checksum of every companion folder Liminal
+# Writes bundle/shipped.sums: the checksum of every companion folder Liquid Panel
 # has shipped, one "name checksum" to a line. bundle/sync.sh takes on a
 # companion folder it has no record of only when its checksum is in that
 # list, so every commit that changes companions/ has to be in it: run this

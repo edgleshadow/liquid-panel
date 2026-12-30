@@ -32,7 +32,7 @@ Item {
   id: root
 
   // What the shell hands the frame (Frame.qml passes both on): its API for
-  // plugins, and the `liminal` object of shell.json's `bar` subtree.
+  // plugins, and the `liquidpanel` object of shell.json's `bar` subtree.
   property var shell: null
   property var source: ({})
   // The bar's API (Frame.qml's), for the Edit row's commands: whether the
@@ -60,11 +60,11 @@ Item {
 
   // Update Automatically: `autoUpdate` in the settings. While it is on,
   // bundle/Bundle.qml keeps a script among Omarchy's post-update hooks that
-  // updates Liminal after each system update. Off unless turned on.
+  // updates Liquid Panel after each system update. Off unless turned on.
   property bool autoUpdate: false
 
   // Lock Screen: `lockScreen` in the settings. While it is on, and this
-  // Omarchy is one Liminal's lock screen is known to work with,
+  // Omarchy is one Liquid Panel's lock screen is known to work with,
   // bundle/sync.sh has it stand in for Omarchy's own. Off unless turned on.
   property bool lockScreen: false
 
@@ -130,14 +130,14 @@ Item {
   // What Palette.compute last returned: colours, opacities, contrast.
   property var current: null
 
-  // The shell's user layer as it is without Liminal's tokens, to merge over
+  // The shell's user layer as it is without Liquid Panel's tokens, to merge over
   // and to put back.
   property var userValues: ({})
   property bool writing: false
   property bool applied: false
-  readonly property string marker: "liminal.style"
+  readonly property string marker: "liquidpanel.style"
 
-  // This shell has the theme layer Liminal builds on. One that renamed it gets
+  // This shell has the theme layer Liquid Panel builds on. One that renamed it gets
   // the frame in the theme's own colours, and a line in the log, rather than
   // a broken restyle.
   readonly property bool supported: typeof Commons.Color.mergeShell === "function"
@@ -165,7 +165,7 @@ Item {
     }
   }
 
-  function withoutLiminal(values) {
+  function withoutLiquidPanel(values) {
     var out = ({})
     var mine = root.current ? root.current.values : ({})
     for (var key in values) if (key !== root.marker && mine[key] === undefined) out[key] = values[key]
@@ -243,7 +243,7 @@ Item {
 
   onSourceChanged: root.readSettings()
 
-  // Kept beside the frame's own settings, in the `liminal` object of
+  // Kept beside the frame's own settings, in the `liquidpanel` object of
   // shell.json's `bar` subtree, the one part of the config the shell lets a
   // bar write. Only what differs from the default is written, so a frame left
   // as it came adds nothing to the file.
@@ -580,9 +580,9 @@ Item {
     // (style/MenuEntry.js), and the rows in the menu are then out of date.
     onExited: function(exitCode) {
       if (exitCode === 3)
-        console.warn("liminal: " + root.menuPath + " has one of the liminal:begin and liminal:end lines without the other; the file was left as it is. Delete what is left of Liminal's rows from it and they are written again.")
+        console.warn("liquidpanel: " + root.menuPath + " has one of the liquidpanel:begin and liquidpanel:end lines without the other; the file was left as it is. Delete what is left of Liquid Panel's rows from it and they are written again.")
       else if (exitCode === 4)
-        console.warn("liminal: " + root.menuPath + " has no opening brace; Liminal's menu rows were not added")
+        console.warn("liquidpanel: " + root.menuPath + " has no opening brace; Liquid Panel's menu rows were not added")
     }
   }
 
@@ -601,7 +601,7 @@ Item {
   }
 
   // The same choices as a prompt, for a keybinding:
-  // omarchy-shell liminal menu
+  // omarchy-shell liquidpanel menu
   function openPicker() {
     if (pickerProcess.running) return
     var options = []
@@ -632,7 +632,7 @@ Item {
   // ---------------------------------------------------------------- ipc
 
   ShellIpc {
-    target: "liminal"
+    target: "liquidpanel"
 
     function get(): string {
       return root.style
@@ -686,7 +686,7 @@ Item {
       return root.autoUpdate ? "on" : "off"
     }
 
-    // Lock Screen, Liminal's in place of Omarchy's own: "on" or "off". This
+    // Lock Screen, Liquid Panel's in place of Omarchy's own: "on" or "off". This
     // is the switch; it locks nothing.
     function lockScreen(): string {
       return root.lockScreen ? "on" : "off"
@@ -843,10 +843,10 @@ Item {
 
   Component.onCompleted: {
     if (!root.supported) {
-      console.warn("liminal: this Omarchy shell has no user theme layer to build on; the frame keeps the theme's own colours")
+      console.warn("liquidpanel: this Omarchy shell has no user theme layer to build on; the frame keeps the theme's own colours")
       return
     }
-    root.userValues = root.withoutLiminal(Commons.Color.userShellValues)
+    root.userValues = root.withoutLiquidPanel(Commons.Color.userShellValues)
     root.readSettings()
     root.ready = true
     root.apply()
@@ -857,7 +857,7 @@ Item {
   // menu rows are left as they are here, because a frame that is reloaded
   // (a plugin update, a file saved) is replaced by one that wants both, and a
   // command sent from here would land after the new frame had set them. They
-  // go when Liminal has really stopped being the bar: bundle/Bundle.qml and
+  // go when Liquid Panel has really stopped being the bar: bundle/Bundle.qml and
   // bundle/sync.sh, which also take the settings out of shell.json once the
   // plugin is removed.
   Component.onDestruction: root.restore()

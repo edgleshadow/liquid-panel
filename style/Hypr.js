@@ -14,7 +14,7 @@
 
 // The frame's window (drawers/ContentWindow.qml), which covers the screen.
 // Only what it paints is blurred: the frame, the bar and the popouts.
-var FRAME_NAMESPACES = ["liminal"]
+var FRAME_NAMESPACES = ["liquidpanel"]
 
 // Cards the shell draws in layers of their own.
 var CARD_NAMESPACES = [
@@ -49,8 +49,8 @@ function namespacePattern(names) {
 // left unblurred.
 function script(glass, blur, ignoreFrame, ignoreCard) {
   var lines = [
-    'local L = rawget(_G, "__liminal")',
-    'if type(L) ~= "table" then L = { rules = {} }; rawset(_G, "__liminal", L) end',
+    'local L = rawget(_G, "__liquidpanel")',
+    'if type(L) ~= "table" then L = { rules = {} }; rawset(_G, "__liquidpanel", L) end',
     'local on = ' + (glass ? "true" : "false"),
     // Omarchy's own test for a session without a GPU, where its Glassy
     // toggles leave blur alone too.
@@ -75,8 +75,8 @@ function script(glass, blur, ignoreFrame, ignoreCard) {
     '  L.saved = nil',
     'end',
     'local specs = {',
-    '  frame = { name = "liminal-frame", match = { namespace = "' + namespacePattern(FRAME_NAMESPACES) + '" }, blur = true, blur_popups = true, ignore_alpha = ' + luaNumber(ignoreFrame) + ' },',
-    '  cards = { name = "liminal-cards", match = { namespace = "' + namespacePattern(CARD_NAMESPACES) + '" }, blur = true, ignore_alpha = ' + luaNumber(ignoreCard) + ' },',
+    '  frame = { name = "liquidpanel-frame", match = { namespace = "' + namespacePattern(FRAME_NAMESPACES) + '" }, blur = true, blur_popups = true, ignore_alpha = ' + luaNumber(ignoreFrame) + ' },',
+    '  cards = { name = "liquidpanel-cards", match = { namespace = "' + namespacePattern(CARD_NAMESPACES) + '" }, blur = true, ignore_alpha = ' + luaNumber(ignoreCard) + ' },',
     '}',
     'local want = on and not soft',
     'for key, spec in pairs(specs) do',
@@ -105,8 +105,8 @@ var WINDOW_KEYS = ["general.gaps_in", "general.gaps_out", "general.border_size",
 
 function windowsScript(flush) {
   var lines = [
-    'local L = rawget(_G, "__liminal")',
-    'if type(L) ~= "table" then L = { rules = {} }; rawset(_G, "__liminal", L) end',
+    'local L = rawget(_G, "__liquidpanel")',
+    'if type(L) ~= "table" then L = { rules = {} }; rawset(_G, "__liquidpanel", L) end',
     'if ' + (flush ? "true" : "false") + ' then',
     '  if not L.windows then',
     '    L.windows = {}',
@@ -121,7 +121,7 @@ function windowsScript(flush) {
     '  local floats = L.rules.floats',
     '  if floats and not pcall(function() floats:set_enabled(true) end) then L.rules.floats = nil; floats = nil end',
     '  if not floats and (border > 0 or rounding > 0) then',
-    '    L.rules.floats = hl.window_rule({ name = "liminal-floats", match = { float = true }, border_size = border, rounding = rounding })',
+    '    L.rules.floats = hl.window_rule({ name = "liquidpanel-floats", match = { float = true }, border_size = border, rounding = rounding })',
     '  end',
     '  return "flush"',
     'end',

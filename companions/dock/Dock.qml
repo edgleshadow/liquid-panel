@@ -6,13 +6,13 @@ import qs.Commons
 import "DockModel.js" as DockModel
 
 // This is Omarchy's shell/plugins/dock (Omarchy 4.6.3, MIT: see
-// LICENSE.omarchy), changed in two ways. Where the frame (Liminal) is showing, the
+// LICENSE.omarchy), changed in two ways. Where the frame (Liquid Panel) is showing, the
 // dock stands on a panel the frame grows out of its edge, and hides back into
 // that edge (DockWindow.qml), and the grid of every app slides up out of the
 // frame's bottom edge (AppGrid.qml, Framed.qml). And it reads its settings and its apps itself
 // (DockConfig.qml, AppLibrary.qml), which Omarchy's dock gets from the shell. Where the frame is not showing (it is not the
 // bar, or a fullscreen window has folded it away) everything is Omarchy's own.
-// The changes are marked "Liminal:".
+// The changes are marked "Liquid Panel:".
 //
 // An app dock: pinned apps, running apps, and a grid of every app. A floating
 // workspace has no tiles to hand the apps out, so the dock is a place to find
@@ -25,7 +25,7 @@ Item {
   property var shell: null
   property var manifest: null
 
-  // Liminal: the shell a stand-in plugin is handed has no app library and no
+  // Liquid Panel: the shell a stand-in plugin is handed has no app library and no
   // config, so the dock brings its own of both (AppLibrary.qml, a copy of
   // Omarchy's, and DockConfig.qml, which reads shell.json).
   readonly property var appLibrary: library
@@ -465,11 +465,11 @@ Item {
     function refresh(): void { root.refresh() }
     function apps(): void { appGrid.opened ? appGrid.close() : root.openApps() }
 
-    // Liminal: the frame says that what it can hold has changed (it came or went,
+    // Liquid Panel: the frame says that what it can hold has changed (it came or went,
     // a fullscreen window folded it away, the menu took the bottom edge), and
     // each dock asks it again.
     function frameSync(): void { root.syncFramed() }
-    // Liminal: the pointer is on, or has left, the stretch of the frame's edge
+    // Liquid Panel: the pointer is on, or has left, the stretch of the frame's edge
     // the dock on that screen hides behind.
     function edgeHover(screen: string, inside: string): void {
       var windows = docks.instances
@@ -479,13 +479,13 @@ Item {
     }
   }
 
-  // Liminal
+  // Liquid Panel
   function syncFramed() {
     var windows = docks.instances
     for (var i = 0; i < windows.length; i++) windows[i].syncFramed()
   }
 
-  // Liminal: the frame's IPC handler coming or going is the frame coming or going.
+  // Liquid Panel: the frame's IPC handler coming or going is the frame coming or going.
   Connections {
     target: IpcRegistry
     function onRevisionChanged() { Qt.callLater(root.syncFramed) }

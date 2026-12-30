@@ -3,7 +3,7 @@
 #
 # What do the glass styles cost in power next to solid?
 #
-# Switches Liminal between its three styles in turn, several rounds over, and
+# Switches Liquid Panel between its three styles in turn, several rounds over, and
 # reads the machine's power draw once a second during each. Rounds are
 # interleaved (solid, light glass, dark glass, solid, ...) so slow drift, such
 # as a fan spinning down, lands on every style alike.
@@ -40,8 +40,8 @@ done
 
 styles=(solid light-glass dark-glass)
 
-original=$(omarchy-shell liminal get 2>/dev/null) || {
-  echo "Liminal is not running: omarchy plugin enable io.github.broken-branch.liminal" >&2
+original=$(omarchy-shell liquidpanel get 2>/dev/null) || {
+  echo "Liquid Panel is not running: omarchy plugin enable io.github.liquidpanel" >&2
   exit 1
 }
 
@@ -69,12 +69,12 @@ work=$(mktemp -d)
 paused_here=false
 
 # "Solid on battery" would turn every style into solid once unplugged.
-battery_rule=$(omarchy-shell liminal battery 2>/dev/null || echo off)
-[[ $battery_rule == "on" ]] && omarchy-shell -q liminal setBattery off
+battery_rule=$(omarchy-shell liquidpanel battery 2>/dev/null || echo off)
+[[ $battery_rule == "on" ]] && omarchy-shell -q liquidpanel setBattery off
 
 restore() {
-  omarchy-shell -q liminal set "$original" 2>/dev/null || true
-  [[ $battery_rule == "on" ]] && omarchy-shell -q liminal setBattery on 2>/dev/null || true
+  omarchy-shell -q liquidpanel set "$original" 2>/dev/null || true
+  [[ $battery_rule == "on" ]] && omarchy-shell -q liquidpanel setBattery on 2>/dev/null || true
   if $paused_here; then owe resume >/dev/null 2>&1 || true; fi
   rm -rf "$work"
 }
@@ -99,7 +99,7 @@ echo "power: $source, background loop: $loop, $rounds rounds of ${seconds}s per 
 
 for ((round = 1; round <= rounds; round++)); do
   for style in "${styles[@]}"; do
-    omarchy-shell -q liminal set "$style"
+    omarchy-shell -q liquidpanel set "$style"
     sleep "$settle"
     for ((i = 0; i < seconds; i++)); do
       if discharging; then battery_watts >>"$work/$style.battery"; echo >>"$work/$style.battery"; fi

@@ -1,29 +1,29 @@
 #!/bin/bash
-# liminal:update-hook (added by the Liminal plugin while Update Automatically is on; removed when it is off)
+# liquidpanel:update-hook (added by the Liquid Panel plugin while Update Automatically is on; removed when it is off)
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # Run by Omarchy after a system update (omarchy update runs what is in
-# ~/.config/omarchy/hooks/post-update.d/). Updates Liminal with Omarchy's own
+# ~/.config/omarchy/hooks/post-update.d/). Updates Liquid Panel with Omarchy's own
 # `omarchy plugin update`, and restarts the shell if that brought a new
-# version. It does nothing to a Liminal that is being worked on: a linked
+# version. It does nothing to a Liquid Panel that is being worked on: a linked
 # folder, one with changed files, or one with commits of its own. Whatever
 # happens, it ends with success, so it cannot fail the system update.
 
 id="@ID@"
 dir="$HOME/.config/omarchy/plugins/$id"
 
-say() { echo "Liminal: $*"; }
+say() { echo "Liquid Panel: $*"; }
 
 # While this runs, bundle/sync.sh does not ask for the restart that this does.
-note="${XDG_STATE_HOME:-$HOME/.local/state}/liminal/updating"
+note="${XDG_STATE_HOME:-$HOME/.local/state}/liquidpanel/updating"
 
 version() { jq -r '.version // ""' "$dir/manifest.json" 2>/dev/null; }
 
-# The companions are copied beside Liminal by its frame once the shell has
+# The companions are copied beside Liquid Panel by its frame once the shell has
 # reloaded it (bundle/sync.sh), which then notes the version it copied from.
 # True when that is the version the update brought.
 companions_current() {
-  local noted="${XDG_STATE_HOME:-$HOME/.local/state}/liminal/synced"
+  local noted="${XDG_STATE_HOME:-$HOME/.local/state}/liquidpanel/synced"
   [[ -f $noted && $(<"$noted") == "$(version)" ]]
 }
 

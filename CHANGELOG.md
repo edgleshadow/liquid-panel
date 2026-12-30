@@ -4,14 +4,14 @@
 
 - **Renamed to Liquid Panel.** The plugin, its companions and the
   Appearance menu heading now carry the new name. The plugin id, the
-  `liminal` IPC commands and the settings are unchanged. (In this fork,
+  `liquidpanel` IPC commands and the settings are unchanged. (In this fork,
   on top of 0.14.1.)
 
 ## 0.14.1
 
 - **Edit moved off the bar into the menu.** The Edit button that sat at the
-  bar's right end is gone; Appearance > Liminal has an Edit row instead
-  (checked while editing is on, `omarchy-shell liminal setEditing` toggles
+  bar's right end is gone; Appearance > Liquid Panel has an Edit row instead
+  (checked while editing is on, `omarchy-shell liquidpanel setEditing` toggles
   it), unlocking the widgets for dragging exactly as before. The `edit`
   setting goes with the button. (In this fork, on top of 0.14.0.)
 
@@ -26,7 +26,7 @@
 
 ## 0.13.0
 
-- **Follow Omarchy**, a new style in Appearance > Liminal: Liminal adds no
+- **Follow Omarchy**, a new style in Appearance > Liquid Panel: Liquid Panel adds no
   colours of its own, so the frame, panels, menus and prompts keep the
   colours and opacities the active theme gives them in the shell, and a
   theme switch is followed exactly. The other styles are unchanged.
@@ -35,10 +35,10 @@
 
 Ready for Omarchy 4.6.2 and 4.6.3.
 
-- **Liminal's lock screen works on Omarchy 4.6.2 and 4.6.3**, as well as on
+- **Liquid Panel's lock screen works on Omarchy 4.6.2 and 4.6.3**, as well as on
   4.6.1. It was tested on all three, in virtual machines. On any other
   release Omarchy's own still stays, and it is still off unless turned on.
-- The notification that Liminal was made for another Omarchy comes only on a
+- The notification that Liquid Panel was made for another Omarchy comes only on a
   release it has not been tested on.
 - The companions have what Omarchy changed in its own up to 4.6.3:
   - Lock screen: the screen goes dark only once nothing has been touched for a
@@ -63,11 +63,11 @@ Ready for Omarchy 4.6.2 and 4.6.3.
 Two changes asked for in the Omarchy plugin marketplace's review.
 
 - **Which lock screen is in use only changes on a clear "not locked".** Before
-  Liminal switches its lock screen on or off, or replaces its folder, a lock
+  Liquid Panel switches its lock screen on or off, or replaces its folder, a lock
   screen has to answer that the session is not locked. When it is locked, or
   there is no answer, an error or anything else, the lock screen is left as it
   is and it is tried again. Before, only a "locked" held a change back.
-- The same goes for disabling and removing Liminal, which did not ask before.
+- The same goes for disabling and removing Liquid Panel, which did not ask before.
   The rest is put back at once, and the lock screen as soon as it says that
   the session is not locked.
 - If no lock screen is loaded at all, so that nothing can answer, Omarchy's
@@ -83,29 +83,29 @@ Two changes asked for in the Omarchy plugin marketplace's review.
 Two changes asked for in the Omarchy plugin marketplace's review.
 
 - **The lock screen is optional, and off unless turned on.** A new install
-  keeps Omarchy's own lock screen. Liminal's, the one in the preview picture,
-  is a switch: Appearance > Liminal > Lock Screen, the `lockScreen` setting,
-  or `omarchy-shell liminal setLockScreen on` (`lockScreen` says which it
+  keeps Omarchy's own lock screen. Liquid Panel's, the one in the preview picture,
+  is a switch: Appearance > Liquid Panel > Lock Screen, the `lockScreen` setting,
+  or `omarchy-shell liquidpanel setLockScreen on` (`lockScreen` says which it
   is). A `companions` list that names `"lock"` asks for it as before.
-- Switched on, Liminal's lock screen is still used only on an Omarchy release
-  it is known to work with (4.6.1 today), as the copy this Liminal carries,
+- Switched on, Liquid Panel's lock screen is still used only on an Omarchy release
+  it is known to work with (4.6.1 today), as the copy this Liquid Panel carries,
   and only once the shell has switched it on and a lock screen answers. On
   any other release, or when copying it in or switching it on fails,
   Omarchy's own lock screen stays or is put back, and a notification says
   why. Nothing about the lock screen is changed while the session is locked.
-- **Upgrading from 0.11.1 or earlier keeps Liminal's lock screen on** where
+- **Upgrading from 0.11.1 or earlier keeps Liquid Panel's lock screen on** where
   it was in use: the first start turns the setting on, and the switch turns
   it off.
-- **Companion folders are only replaced or removed when Liminal made them and
-  they are unedited.** Liminal keeps a record of each copy it made, with a
-  checksum, in `~/.local/state/liminal/copies/`. A folder that is not on the
+- **Companion folders are only replaced or removed when Liquid Panel made them and
+  they are unedited.** Liquid Panel keeps a record of each copy it made, with a
+  checksum, in `~/.local/state/liquidpanel/copies/`. A folder that is not on the
   record, or was changed since, is left exactly as it is on update and on
   removal, and a notification says so once. An edited lock screen folder is
   kept but not used.
 - A new copy is made beside the old one, checked against its checksum, and
   then moved into its place, so a copy that fails leaves the old one working.
 - Folders from 0.11.1 and earlier have no record. One is taken on only if it
-  is, byte for byte, a copy some release of Liminal shipped
+  is, byte for byte, a copy some release of Liquid Panel shipped
   (`bundle/shipped.sums` lists them all); anything else is left alone.
 - The first-time notification says that the lock screen is not part of what
   changed, unless it was asked for.
@@ -130,11 +130,11 @@ Two changes asked for in the Omarchy plugin marketplace's review.
   entry in `shell.json`'s bar layout), so a twelve-hour clock there is one
   on the lock screen too, with the same colon between hours and minutes. The
   empty user picture is gone from the card.
-- Update Automatically, a switch under Appearance > Liminal that is off unless
-  turned on: Liminal updates itself after each Omarchy system update, and the
-  shell restarts only if the version changed. `omarchy-shell liminal
+- Update Automatically, a switch under Appearance > Liquid Panel that is off unless
+  turned on: Liquid Panel updates itself after each Omarchy system update, and the
+  shell restarts only if the version changed. `omarchy-shell liquidpanel
   autoUpdate` and `setAutoUpdate` do the same from a terminal.
-- A new picture at the top of the README: Liminal on four themes in light
+- A new picture at the top of the README: Liquid Panel on four themes in light
   and dark glass, and the lock screen.
 
 ## 0.10.0

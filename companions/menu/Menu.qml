@@ -2,12 +2,12 @@
 //
 // This is Omarchy's shell/plugins/menu (Omarchy 4.6.3, MIT: see
 // LICENSE.omarchy), the menu that is also the app launcher, changed in one
-// way: where the frame (Liminal) is showing, the menu is Caelestia's launcher. It
+// way: where the frame (Liquid Panel) is showing, the menu is Caelestia's launcher. It
 // slides up out of the frame's bottom edge on a panel the frame draws, with
 // the rows above and the search line under them, and slides back when it
 // closes. Where the frame is not showing (it is not the bar, or a fullscreen
 // window has folded it away) everything is Omarchy's own card. What the menu
-// holds and does is unchanged. The changes are marked "Liminal:".
+// holds and does is unchanged. The changes are marked "Liquid Panel:".
 //
 import Quickshell
 import Quickshell.Hyprland
@@ -31,7 +31,7 @@ Item {
   // `omarchy-shell shell summon omarchy.menu ...` and close() when hidden.
   property string pendingInitialMenu: "root"
 
-  // Liminal: the frame is asked, over the shell's IPC registry, how wide its
+  // Liquid Panel: the frame is asked, over the shell's IPC registry, how wide its
   // bottom edge is on the screen the menu opens on; it has no answer where it
   // cannot hold the menu. Asked each time the menu lands on a screen, and kept
   // while the panel slides away after the menu has closed.
@@ -42,21 +42,21 @@ Item {
     if (!screen) return
     var inset = -1
     try {
-      var result = IpcRegistry.call("liminal-frame", "launcherInset", [String(screen.name)])
+      var result = IpcRegistry.call("liquidpanel-frame", "launcherInset", [String(screen.name)])
       if (result && result.ran === true && result.output) inset = Number(result.output)
     } catch (e) {}
     framed = isFinite(inset) && inset >= 0
     frameInset = framed ? Math.min(inset, 1000) : 0
   }
-  // Liminal: where the menu is on that screen now, for the frame to draw its
+  // Liquid Panel: where the menu is on that screen now, for the frame to draw its
   // panel behind; no height takes the panel away.
   function reportToFrame(screenName, x, y, width, height) {
-    try { IpcRegistry.call("liminal-frame", "launcher", [String(screenName), Number(x) || 0, Number(y) || 0, Number(width) || 0, Number(height) || 0]) } catch (e) {}
+    try { IpcRegistry.call("liquidpanel-frame", "launcher", [String(screenName), Number(x) || 0, Number(y) || 0, Number(width) || 0, Number(height) || 0]) } catch (e) {}
   }
-  // Liminal: a picker (emojis, reminders, clipboard) has taken the frame's
+  // Liquid Panel: a picker (emojis, reminders, clipboard) has taken the frame's
   // panel, and the frame says so: the menu closes.
   ShellIpc {
-    target: "liminal-menu"
+    target: "liquidpanel-menu"
 
     function giveWay(): string {
       // With nothing out there is nothing to wait for: said, so the frame
@@ -67,7 +67,7 @@ Item {
       return "ok"
     }
   }
-  // Liminal: Caelestia's default spatial motion (config/Motion.js in the frame).
+  // Liquid Panel: Caelestia's default spatial motion (config/Motion.js in the frame).
   component FrameAnim: NumberAnimation {
     duration: Style.duration(500)
     easing.type: Easing.BezierSpline
@@ -79,7 +79,7 @@ Item {
     try { payload = JSON.parse(payloadJson || "{}") } catch (e) { payload = ({}) }
 
     if (payload.fontFamily) root.fontFamily = payload.fontFamily
-    root.syncFramed() // Liminal
+    root.syncFramed() // Liquid Panel
     // A shell that started mid-update may never have read the shipped menu
     // whole; reading it again here keeps the menu from opening empty.
     if (root.defaultMenuItems.length === 0) defaultMenuFile.reload()
@@ -178,7 +178,7 @@ Item {
   // Bound to the central [menu] section in shell.toml via Commons.Color.qml.
   // Each color already includes its alpha companion (composed in the
   // singleton), so consumers can drop them straight into a Rectangle.
-  // Liminal: on the frame's panel the menu takes the frame's colours, and the
+  // Liquid Panel: on the frame's panel the menu takes the frame's colours, and the
   // row under the cursor is Caelestia's: a lighter patch, no border.
   property color background: root.framed ? Commons.Color.bar.background : Commons.Color.menu.background
   property color foreground: root.framed ? Commons.Color.bar.text : Commons.Color.menu.text
@@ -207,7 +207,7 @@ Item {
   property int layoutSerial: 0
   // Menus whose rows carry long labels get the wide card.
   readonly property var wideMenus: ({ "trigger.capture.screenrecord": true, "appearance.font": true, "update.kernel": true })
-  // Liminal: the frame's panel is never narrower than framedMinWidth.
+  // Liquid Panel: the frame's panel is never narrower than framedMinWidth.
   readonly property int framedMinWidth: Style.space(440)
   property int cardWidth: Math.min(Math.max(root.framed ? root.framedMinWidth : 0, root.dmenuActive ? Style.space(root.dmenuWidth) : (root.wideMenus[root.activeMenu] === true ? Style.space(520) : Style.space(300))), panel.width - Style.gapsOut * 2)
   property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, filterText) : rowListHeight(layoutSerial, filterText, searchDivider)
@@ -1528,7 +1528,7 @@ Item {
   }
   OverlayWindow {
     id: panel
-    // Liminal: on the frame the window outlives the menu by the time the panel
+    // Liquid Panel: on the frame the window outlives the menu by the time the panel
     // takes to slide back, without the keyboard and letting clicks through.
     readonly property bool wanted: root.opened && root.rowsLoaded
     shown: wanted || offsetScale < 1
@@ -1538,7 +1538,7 @@ Item {
 
     Region { id: nowhere }
 
-    // Liminal: 1 tucked under the frame's bottom edge, 0 fully out (Caelestia's
+    // Liquid Panel: 1 tucked under the frame's bottom edge, 0 fully out (Caelestia's
     // modules/launcher/Wrapper.qml).
     property real offsetScale: wanted && contentRevealed && root.framed ? 0 : 1
     Behavior on offsetScale { FrameAnim {} }
@@ -1618,7 +1618,7 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      // Liminal: Caelestia does not dim the screen behind its launcher.
+      // Liquid Panel: Caelestia does not dim the screen behind its launcher.
       color: root.framed ? "transparent" : root.scrim
     }
 
@@ -1630,7 +1630,7 @@ Item {
     BorderSurface {
       id: card
       width: root.cardWidth
-      // Liminal: on the frame the card has no surface of its own, stands on the
+      // Liquid Panel: on the frame the card has no surface of its own, stands on the
       // frame's bottom edge, and comes up from behind it.
       height: root.framed ? panel.framedHeight : Math.min(root.cardHeight, panel.height - Style.gapsOut - panel.effectiveCardTop)
       radius: root.cornerRadius
@@ -1730,7 +1730,7 @@ Item {
         }
       }
 
-      // Liminal: a Column in Omarchy's. Here the two parts are placed by hand, so
+      // Liquid Panel: a Column in Omarchy's. Here the two parts are placed by hand, so
       // that on the frame the search line can go under the rows, as a pill.
       Item {
         anchors.fill: parent
@@ -1819,7 +1819,7 @@ Item {
             model: displayModel
             clip: true
 
-            // Liminal: on the frame the cursor is one patch that glides from row
+            // Liquid Panel: on the frame the cursor is one patch that glides from row
             // to row (Caelestia's modules/launcher/AppList.qml).
             currentIndex: root.framed && root.cursorActive ? root.selectedIndex : -1
             highlightFollowsCurrentItem: false

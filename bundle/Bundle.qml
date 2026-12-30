@@ -6,7 +6,7 @@
 // they are plugins of their own and does the work; this runs it when the frame loads
 // and again, detached, when the frame is unloaded.
 //
-// Two settings under `liminal` in shell.json's `bar` subtree, both on unless
+// Two settings under `liquidpanel` in shell.json's `bar` subtree, both on unless
 // set to false: `companions`, and `flushWindows` (no window gaps, borders or
 // rounding while the frame is up; style/Hypr.js). Two more are off unless
 // set to true. `autoUpdate`: the script keeps bundle/update-hook.sh among
@@ -27,7 +27,7 @@ Item {
 
   // The plugin's id, which is also the name of its folder.
   property string pluginId: ""
-  // The `liminal` object of shell.json's `bar` subtree.
+  // The `liquidpanel` object of shell.json's `bar` subtree.
   property var source: ({})
   // The shell, for the one setting this writes (onKeepLock below).
   property var shell: null
@@ -108,8 +108,8 @@ Item {
     // What the script asks of the frame, one line each.
     stdout: SplitParser {
       onRead: function(line) {
-        if (line === "liminal:keep-lock") root.keepLock()
-        else if (line === "liminal:retry") later.restart()
+        if (line === "liquidpanel:keep-lock") root.keepLock()
+        else if (line === "liquidpanel:retry") later.restart()
       }
     }
     stderr: SplitParser {
@@ -117,7 +117,7 @@ Item {
     }
   }
 
-  // Liminal's lock screen was in use here before it had a switch, and the
+  // Liquid Panel's lock screen was in use here before it had a switch, and the
   // script keeps it on: the setting is written, so the switch shows it and
   // can turn it off. Only where nothing is set either way.
   function keepLock() {
@@ -174,14 +174,14 @@ Item {
     }
   }
 
-  // Unloaded. The script waits to see whether Liminal is still the bar (a
+  // Unloaded. The script waits to see whether Liquid Panel is still the bar (a
   // reload, a shell restart) before it undoes anything, so it is also what
-  // takes the glass blur rules out of Hyprland and Liminal's rows out of the
+  // takes the glass blur rules out of Hyprland and Liquid Panel's rows out of the
   // user's menu file: style/Styles.qml puts both there.
   Component.onDestruction: {
     var text = script.text()
     if (text && root.pluginId)
-      Quickshell.execDetached(["bash", "-c", text, "liminal-sync", "leave", root.pluginDir, root.shellConfigPath,
+      Quickshell.execDetached(["bash", "-c", text, "liquidpanel-sync", "leave", root.pluginDir, root.shellConfigPath,
         Hypr.windowsScript(false), root.pluginId,
         Hypr.script(false, Palette.BLUR, Palette.IGNORE_ALPHA_FRAME, Palette.IGNORE_ALPHA_CARD),
         root.menuPath, MenuEntry.SCRIPT])

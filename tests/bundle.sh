@@ -3,7 +3,7 @@
 #
 # Drives bundle/Bundle.qml for real, without installing it: in a quickshell
 # of its own with no window, a HOME and a runtime folder of its own, and no
-# way to the desktop's Wayland, Hyprland or session bus. A copy of Liminal is
+# way to the desktop's Wayland, Hyprland or session bus. A copy of Liquid Panel is
 # put in that HOME's plugins folder, and the stand-in for the Omarchy shell
 # from tests/sync.test.sh answers bundle/sync.sh, so what is checked is the
 # frame's side of it: that the script is run with the settings, and that
@@ -32,7 +32,7 @@ trap cleanup EXIT
 home="$work/home"
 plugins="$home/.config/omarchy/plugins"
 config="$home/.config/omarchy/shell.json"
-state="$home/.local/state/liminal"
+state="$home/.local/state/liquidpanel"
 mkdir -p "$plugins" "$work/bin" "$work/run" "$work/shell"
 chmod 700 "$work/run"
 
@@ -61,24 +61,24 @@ ShellRoot {
   id: root
 
   // What the shell keeps of the bar's settings, and lets the bar write.
-  // LIMINAL_TEST_SETTINGS: what is under bar.liminal when the shell starts.
-  property var stored: ({ bar: { id: $(jq -Rn --arg p "$own" '$p'), liminal: JSON.parse(Quickshell.env("LIMINAL_TEST_SETTINGS") || "{}") } })
+  // LIQUIDPANEL_TEST_SETTINGS: what is under bar.liquidpanel when the shell starts.
+  property var stored: ({ bar: { id: $(jq -Rn --arg p "$own" '$p'), liquidpanel: JSON.parse(Quickshell.env("LIQUIDPANEL_TEST_SETTINGS") || "{}") } })
   property var bundle: null
 
   function mutateShellConfig(mutate) {
     var copy = JSON.parse(JSON.stringify(root.stored))
     mutate(copy)
     root.stored = copy
-    if (root.bundle) root.bundle.source = copy.bar.liminal || ({})
+    if (root.bundle) root.bundle.source = copy.bar.liquidpanel || ({})
   }
 
   IpcHandler {
     target: "harness"
 
-    function settings(): string { return JSON.stringify(root.stored.bar.liminal || ({})) }
+    function settings(): string { return JSON.stringify(root.stored.bar.liquidpanel || ({})) }
     // The settings as if the user had written them.
     function set(json: string): string {
-      root.mutateShellConfig(function(config) { config.bar.liminal = JSON.parse(json) })
+      root.mutateShellConfig(function(config) { config.bar.liquidpanel = JSON.parse(json) })
       return "ok"
     }
   }
@@ -92,7 +92,7 @@ ShellRoot {
     root.bundle = component.createObject(root, { pluginId: $(jq -Rn --arg p "$own" '$p'), source: ({}), shell: root })
     // Handed over the way the shell does it, a moment after the frame is
     // made and as the JavaScript object it is.
-    if (root.bundle) root.bundle.source = root.stored.bar.liminal
+    if (root.bundle) root.bundle.source = root.stored.bar.liquidpanel
     console.log(root.bundle ? "BUNDLE_READY" : "BUNDLE_ERROR " + component.errorString())
   }
 }
@@ -114,7 +114,7 @@ omarchys_lock() { jq -r 'if ((.disabledPlugins // []) | index("omarchy.lock")) !
 call() { inside quickshell ipc --pid "$pid" call "$@" 2>&1; }
 settings() { call harness settings | jq -cS .; }
 
-# A machine with Liminal installed and the bar, and nothing else of it.
+# A machine with Liquid Panel installed and the bar, and nothing else of it.
 fresh() {
   stop
   rm -rf "${home:?}"
@@ -130,7 +130,7 @@ start() {
   # exec, so that the process started is the quickshell itself and can be
   # called and killed by its id.
   ( exec env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u DBUS_SESSION_BUS_ADDRESS -u XDG_STATE_HOME \
-    HOME="$home" XDG_RUNTIME_DIR="$work/run" PATH="$work/bin:$PATH" QT_QPA_PLATFORM=offscreen LIMINAL_TEST_SETTINGS="${1:-}" \
+    HOME="$home" XDG_RUNTIME_DIR="$work/run" PATH="$work/bin:$PATH" QT_QPA_PLATFORM=offscreen LIQUIDPANEL_TEST_SETTINGS="${1:-}" \
     quickshell -p "$work/shell" --no-color >"$work/log" 2>&1 ) &
   pid=$!
   for _ in {1..80}; do
@@ -171,7 +171,7 @@ check "a new install: noted as one" "$(cat "$state/lock" 2>/dev/null)" "new"
 # The switch, as style/Styles.qml writes it.
 call harness set '{"lockScreen":true}' >/dev/null
 until_true 30 is_on "$all"
-check "the setting turned on: the frame runs the script again, and Liminal's lock screen comes up" "$(on) $(omarchys_lock)" "$all off"
+check "the setting turned on: the frame runs the script again, and Liquid Panel's lock screen comes up" "$(on) $(omarchys_lock)" "$all off"
 call harness set '{"lockScreen":false}' >/dev/null
 until_true 30 is_on "$seven"
 check "the setting turned off: Omarchy's lock screen is back" "$(on) $(omarchys_lock)" "$seven on"
@@ -187,7 +187,7 @@ rm -rf "$state/lock" "$state/copies"
 check "before the upgrade: all eight on, as 0.11.1 had them" "$(on) $(omarchys_lock)" "$all off"
 start
 until_true 30 noted kept
-check "an upgrade: Liminal's lock screen stays on" "$(on) $(omarchys_lock)" "$all off"
+check "an upgrade: Liquid Panel's lock screen stays on" "$(on) $(omarchys_lock)" "$all off"
 check "an upgrade: the frame writes the setting, so the switch shows it" "$(settings)" '{"lockScreen":true}'
 check "an upgrade: and the script has seen it written" "$(cat "$state/lock" 2>/dev/null)" "kept"
 call harness set '{"lockScreen":false}' >/dev/null
@@ -205,7 +205,7 @@ until_true 30 is_on "menu osd"
 check "an upgrade with a list of companions that leaves lock out: the list has the last word" "$(on) $(omarchys_lock)" "menu osd on"
 check "an upgrade with a list of companions: the settings are as they were" "$(settings)" '{"companions":["osd","menu"]}'
 
-problems=$(grep -aE "WARN|ERROR" "$work/log" | grep -F -e "$plugins/$own" | grep -v -e "liminal: " -e "not placed in the graphics scene" | sed -E 's/^ *(WARN|ERROR)[^:]*: //' | sort -u | head -20)
+problems=$(grep -aE "WARN|ERROR" "$work/log" | grep -F -e "$plugins/$own" | grep -v -e "liquidpanel: " -e "not placed in the graphics scene" | sed -E 's/^ *(WARN|ERROR)[^:]*: //' | sort -u | head -20)
 stop
 check "nothing was asked to lock the screen" "$(cat "$home/asked-to-lock.log" 2>/dev/null)" ""
 check "the quickshell of the test is gone" "$(pgrep -f -- "quickshell -p $work/shell" | wc -l)" "0"

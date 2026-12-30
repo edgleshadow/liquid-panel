@@ -1,11 +1,11 @@
 .pragma library
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Where Liminal's settings live: the `liminal` object of shell.json's `bar`
+// Where Liquid Panel's settings live: the `liquidpanel` object of shell.json's `bar`
 // subtree, beside the frame's own (config/Config.qml). The shell hands that
 // subtree to the bar in use and lets it write there, and nowhere else.
 
-var KEY = "liminal"
+var KEY = "liquidpanel"
 
 // For shell.mutateShellConfig: sets one setting, or drops it when it is the
 // default, and drops the whole object once it is empty.
@@ -45,7 +45,7 @@ function lockSetting(settings) {
 }
 
 // For shell.mutateShellConfig: the switch turned on or off. Written either
-// way, never dropped: "off" has to outlast a Liminal that kept its lock
+// way, never dropped: "off" has to outlast a Liquid Panel that kept its lock
 // screen on from before there was a switch (bundle/sync.sh, lock_kept). A
 // list in `companions` is kept in step, since it has the last word.
 function storeLock(config, on) {

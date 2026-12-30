@@ -3,7 +3,7 @@
 // Entry point: a full bar for the Omarchy shell (manifest kind "bar"), which
 // the shell loads in place of its own bar while shell.json's bar.id names this
 // plugin. It puts a frame window and four edge exclusions on every screen,
-// gives the frame, and the rest of the shell with it, one of Liminal's
+// gives the frame, and the rest of the shell with it, one of Liquid Panel's
 // styles or a colour of the user's own (style/Styles.qml), and installs what
 // comes with it (bundle/).
 //
@@ -34,10 +34,10 @@ Item {
   property var manifest: null
   property var barWidgetRegistry: null
   property var pluginRegistry: null
-  // shell.json's `bar` subtree; Liminal's settings are under its `liminal`.
+  // shell.json's `bar` subtree; Liquid Panel's settings are under its `liquidpanel`.
   property var barConfig: ({})
-  readonly property var ownConfig: root.barConfig && typeof root.barConfig.liminal === "object" && root.barConfig.liminal !== null
-    ? root.barConfig.liminal : ({})
+  readonly property var ownConfig: root.barConfig && typeof root.barConfig.liquidpanel === "object" && root.barConfig.liquidpanel !== null
+    ? root.barConfig.liquidpanel : ({})
 
   readonly property bool barHidden: settings.barHidden
   readonly property string position: settings.edge
@@ -177,7 +177,7 @@ Item {
           color: "transparent"
           surfaceFormat.opaque: false
           exclusionMode: ExclusionMode.Ignore
-          WlrLayershell.namespace: "liminal-edit"
+          WlrLayershell.namespace: "liquidpanel-edit"
           WlrLayershell.layer: WlrLayer.Top
           WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

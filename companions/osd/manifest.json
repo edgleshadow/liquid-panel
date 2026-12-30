@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.broken-branch.liminal.osd",
+  "id": "io.github.liquidpanel.osd",
   "name": "Liquid Panel OSD",
   "version": "0.12.2",
   "author": "broken-branch",
   "license": "GPL-3.0-only",
-  "description": "Omarchy's on-screen display, drawn by Liminal as a popout from the frame's right edge. Omarchy's own card wherever the frame is not showing.",
+  "description": "Omarchy's on-screen display, drawn by Liquid Panel as a popout from the frame's right edge. Omarchy's own card wherever the frame is not showing.",
   "kinds": [
     "panel"
   ],

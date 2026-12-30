@@ -1,9 +1,9 @@
 // Omarchy's on-screen display (shell/plugins/osd/Osd.qml, Omarchy 4.6.3, MIT:
 // see LICENSE.omarchy), changed in one way: every OSD is first offered to the
-// frame (Liminal), which draws it sliding out of its right edge. Where
+// frame (Liquid Panel), which draws it sliding out of its right edge. Where
 // the frame does not take it (it is not the bar, or a fullscreen window has
 // folded it away) this draws Omarchy's own card, unchanged. The changes are
-// marked "Liminal:".
+// marked "Liquid Panel:".
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -23,14 +23,14 @@ Item {
   property int maxValue: 100
   property bool hasProgress: true
   property int duration: 1200
-  // Liminal: the frame is drawing this OSD, so the card stays away.
+  // Liquid Panel: the frame is drawing this OSD, so the card stays away.
   property bool framed: false
 
-  // Liminal: hand the OSD to the frame, over the shell's IPC registry. No
+  // Liquid Panel: hand the OSD to the frame, over the shell's IPC registry. No
   // answer means no frame.
   function offerToFrame(next) {
     try {
-      var result = IpcRegistry.call("liminal-frame", "osd", [JSON.stringify({
+      var result = IpcRegistry.call("liquidpanel-frame", "osd", [JSON.stringify({
         icon: next.icon,
         message: next.message,
         value: next.value,
@@ -47,7 +47,7 @@ Item {
   function releaseFrame() {
     if (!framed) return
     framed = false
-    try { IpcRegistry.call("liminal-frame", "osdClose", []) } catch (e) {}
+    try { IpcRegistry.call("liquidpanel-frame", "osdClose", []) } catch (e) {}
   }
 
   readonly property bool mediaOsd: iconKey.indexOf("media") === 0 || iconKey.indexOf("player") === 0
@@ -87,7 +87,7 @@ Item {
   }
 
   function show(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration, audioSink) {
-    // Liminal: Omarchy 4.6.1 has no PulseAudio to ask which port is in use.
+    // Liquid Panel: Omarchy 4.6.1 has no PulseAudio to ask which port is in use.
     var audio = typeof PulseAudio === "undefined" ? null : PulseAudio
     var port = !audio ? undefined : (audioSink ? audio.ports[audioSink] : audio.defaultPort)
     var next = OsdModel.stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration, Commons.I18n.formatNumber, port)
@@ -124,7 +124,7 @@ Item {
   Timer {
     id: hideTimer
     interval: root.duration
-    // Liminal: the frame hides its own after the same time.
+    // Liquid Panel: the frame hides its own after the same time.
     onTriggered: {
       root.opened = false
       root.framed = false

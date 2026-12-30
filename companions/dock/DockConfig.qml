@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// Liminal: the dock's settings, read straight from shell.json. Omarchy's dock is
+// Liquid Panel: the dock's settings, read straight from shell.json. Omarchy's dock is
 // handed the whole shell and takes them from its shellConfig; a plugin that
 // stands in for it gets a narrower shell with no config in it. So this reads
 // the same two files the shell does, by the shell's own rule (shell.qml's

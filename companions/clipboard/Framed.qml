@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
-// Liminal: what ties one of Omarchy's pickers to the frame. Where the frame
+// Liquid Panel: what ties one of Omarchy's pickers to the frame. Where the frame
 // is showing, the picker's card stands on the frame's bottom edge, on a panel
 // the frame draws, and slides up out of it and back, as the menu does
 // (Caelestia's modules/launcher/Wrapper.qml). Where the frame is not showing
@@ -62,7 +62,7 @@ Item {
     if (!screen) return
     var answer = -1
     try {
-      var result = IpcRegistry.call("liminal-frame", "launcherInset", [String(screen.name)])
+      var result = IpcRegistry.call("liquidpanel-frame", "launcherInset", [String(screen.name)])
       if (result && result.ran === true && result.output) answer = Number(result.output)
     } catch (e) {}
     held = isFinite(answer) && answer >= 0
@@ -74,7 +74,7 @@ Item {
   property string reportedScreen: ""
   function tell(screenName, x, y, width, height) {
     try {
-      IpcRegistry.call("liminal-frame", "bottomPanel", [frame.owner, String(screenName), Number(x) || 0, Number(y) || 0, Number(width) || 0, Number(height) || 0])
+      IpcRegistry.call("liquidpanel-frame", "bottomPanel", [frame.owner, String(screenName), Number(x) || 0, Number(y) || 0, Number(width) || 0, Number(height) || 0])
     } catch (e) {}
   }
   function gone() {
@@ -113,7 +113,7 @@ Item {
   onReportedScreenChanged: if (!reportedScreen) gaveWay = false
 
   ShellIpc {
-    target: frame.owner ? "liminal-" + frame.owner : ""
+    target: frame.owner ? "liquidpanel-" + frame.owner : ""
 
     function giveWay(): string {
       // With nothing out there is nothing to wait for: said, so the frame

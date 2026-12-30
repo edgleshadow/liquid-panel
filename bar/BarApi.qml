@@ -258,7 +258,7 @@ function toggleEditing() {
 // not one of the frame's own buttons.
 function isEditableSlot(slot) {
   return !!slot && slot.shown && !!slot.region && slot.region !== "tray"
-    && slot.moduleName !== "liminal.vpn" && slot.moduleName !== "liminal.camera" && slot.moduleName !== "liminal.edit"
+    && slot.moduleName !== "liquidpanel.vpn" && slot.moduleName !== "liquidpanel.camera" && slot.moduleName !== "liquidpanel.edit"
 }
 
 
@@ -364,7 +364,7 @@ function moveLayoutEntry(sourceRegion, sourceId, sourceOccurrence, targetRegion,
       try {
         if (typeof popouts[j].close === "function") popouts[j].close()
       } catch (error) {
-        console.warn("liminal: a bar popout did not close:", error)
+        console.warn("liquidpanel: a bar popout did not close:", error)
       }
     }
   }
@@ -491,7 +491,7 @@ function moveLayoutEntry(sourceRegion, sourceId, sourceOccurrence, targetRegion,
         card.borderSpec = clear
       }
     } catch (error) {
-      console.warn("liminal: could not put the panel on the frame:", error)
+      console.warn("liquidpanel: could not put the panel on the frame:", error)
       panel = null
     }
     framedPanel = panel

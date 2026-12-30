@@ -37,7 +37,7 @@ Item {
 
   // Widgets that stand alone in a group of their own, as Caelestia's logo,
   // workspaces, clock and power button do.
-  readonly property var soloIds: ["omarchy.menu", "io.github.broken-branch.liminal.menu", "omarchy.workspaces", "omarchy.clock", "omarchy.power"]
+  readonly property var soloIds: ["omarchy.menu", "io.github.liquidpanel.menu", "omarchy.workspaces", "omarchy.clock", "omarchy.power"]
   readonly property var layout: buildLayout(api ? api.layoutConfig : null, config.vpn, config.camera)
   readonly property bool horizontal: config.horizontal
   // Room at a group's two ends, and between one group and the next. Tighter
@@ -80,9 +80,9 @@ Item {
         if (after.indexOf(root.entryId(right[j])) !== -1) at = j + 1
       right.splice(at, 0, { id: id })
     }
-    if (withCamera && !placed["liminal.camera"]) add("liminal.camera", ["omarchy.keyboard-layout", "omarchy.agents", "omarchy.bluetooth", "omarchy.audio", "omarchy.network", "omarchy.power"], ["omarchy.camera"])
+    if (withCamera && !placed["liquidpanel.camera"]) add("liquidpanel.camera", ["omarchy.keyboard-layout", "omarchy.agents", "omarchy.bluetooth", "omarchy.audio", "omarchy.network", "omarchy.power"], ["omarchy.camera"])
     // Tailscale's widget is a VPN button already.
-    if (withVpn && !placed["liminal.vpn"] && !placed["omarchy.tailscale"]) add("liminal.vpn", ["omarchy.network", "omarchy.monitor", "omarchy.power"], [])
+    if (withVpn && !placed["liquidpanel.vpn"] && !placed["omarchy.tailscale"]) add("liquidpanel.vpn", ["omarchy.network", "omarchy.monitor", "omarchy.power"], [])
 
     for (r = 0; r < regions.length; r++) {
       var region = regions[r]

@@ -1,6 +1,6 @@
-# Working on Liminal
+# Working on Liquid Panel
 
-Running the tests, and what has been checked by hand. Part of [Liminal](../README.md).
+Running the tests, and what has been checked by hand. Part of [Liquid Panel](../README.md).
 
 ## Running the tests
 
@@ -12,9 +12,9 @@ tests/sync.test.sh                    # installing and removing the companions, 
 tests/shipped.sh                      # before a release: adds the companions' checksums to bundle/shipped.sums
 tests/update-hook.test.sh             # what the update hook does after a system update
 tests/shader.sh                       # the compiled shader is what its source compiles to (needs qsb 6.12.1)
-tests/look.sh /tmp/liminal-look       # the frame in a window of its own, top bar
-tests/look.sh /tmp/liminal-look left  # left bar
-tests/custom.sh /tmp/liminal-custom   # the Custom style's commands and the Lock Screen switch, for real
+tests/look.sh /tmp/liquidpanel-look       # the frame in a window of its own, top bar
+tests/look.sh /tmp/liquidpanel-look left  # left bar
+tests/custom.sh /tmp/liquidpanel-custom   # the Custom style's commands and the Lock Screen switch, for real
 tests/bundle.sh                       # the frame running bundle/sync.sh, in a quickshell with no way to the desktop
 ```
 
@@ -26,9 +26,9 @@ bottom panel. `tests/sync.test.sh` runs `bundle/sync.sh` in a home folder of
 its own against a stand-in for the shell that keeps the shell's rules for
 switching plugins on and off, and for a lock screen that only ever answers
 whether the session is locked; it takes about five minutes. It covers which
-companion folders are replaced, kept and removed (made by Liminal or not,
+companion folders are replaced, kept and removed (made by Liquid Panel or not,
 edited or not, copies that fail part-way, folders from 0.10.0 and 0.11.1
-taken from the history) and when Liminal's lock screen is used: off on a new
+taken from the history) and when Liquid Panel's lock screen is used: off on a new
 install, on by the switch or by `companions`, kept on an upgrade, and handed
 back to Omarchy on an unknown release or when copying or switching on fails.
 It also has the lock screen answer true, false, nothing, an error, "false"
@@ -36,14 +36,14 @@ with an error and other text, as well as one of those first and false later,
 and checks that only a false lets the lock screen or its folder be changed:
 as the bar, disabled and removed. Nothing in it locks a screen.
 
-`bundle/shipped.sums` lists the checksum of every companion folder Liminal
+`bundle/shipped.sums` lists the checksum of every companion folder Liquid Panel
 has shipped; `bundle/sync.sh` takes on a folder it has no record of only if
 it is in that list. `tests/shipped.sh` adds the working tree's and the
 history's, and `tests/sync.test.sh` fails if the current ones are missing,
 so run it whenever `companions/` changes.
 `tests/update-hook.test.sh` runs `bundle/update-hook.sh`, the script Update
 Automatically puts among Omarchy's post-update hooks, the way Omarchy runs
-it, against a Liminal cloned from a repository made for the test and
+it, against a Liquid Panel cloned from a repository made for the test and
 stand-ins for `omarchy` and `omarchy-shell`. No system update is run and
 nothing is fetched from the network.
 
@@ -89,9 +89,9 @@ by its digest. To do the same on any machine with Docker or Podman, from the
 repository:
 
 ```bash
-docker run --rm -v "$PWD:/liminal:ro" archlinux:base-20261220.0.641360@sha256:ff915a70e9b20e35d4bd0b596df4d5955ad252c3df03b9fcc8f71890ea5ae334 bash -c '
+docker run --rm -v "$PWD:/liquidpanel:ro" archlinux:base-20261220.0.641360@sha256:ff915a70e9b20e35d4bd0b596df4d5955ad252c3df03b9fcc8f71890ea5ae334 bash -c '
   echo "Server = https://archive.archlinux.org/repos/2026/12/22/\$repo/os/\$arch" >/etc/pacman.d/mirrorlist
-  pacman -Syuu --noconfirm --needed qt6-shadertools && /liminal/tests/shader.sh'
+  pacman -Syuu --noconfirm --needed qt6-shadertools && /liquidpanel/tests/shader.sh'
 ```
 
 After building the shipped file with a newer Qt, change the version in
@@ -146,25 +146,25 @@ With 0.12.2, in virtual machines, each a stock Omarchy as its own installer or
 image leaves it, on 4.6.1, 4.6.2 and 4.6.3, with a real mouse, keyboard and
 password:
 
-- `omarchy plugin add https://github.com/broken-branch/liminal.git --enable`:
+- `omarchy plugin add https://github.com/edgleshadow/liquid-panel.git --enable`:
   the frame and seven companions up, Omarchy's own lock screen kept. The menu,
   the pickers, the app grid, the on-screen display, notifications and the
   audio panel opened.
 - A real lock with the Lock Screen switch off (Omarchy's own) and on
-  (Liminal's): a wrong password refused, the right one let in. The screen dark
+  (Liquid Panel's): a wrong password refused, the right one let in. The screen dark
   after five quiet seconds, lit by a volume key, the mouse and typing.
 - `omarchy plugin remove`, with dark glass, Update Automatically and the lock
   screen on: every file in the home folder, the settings, the plugins, the
   services, Hyprland's options and key bindings compared with before the
   install. Only Omarchy's own notification history differed. Omarchy's own
   lock screen locked and unlocked afterwards.
-- On 4.6.3: the plugin removed while Liminal's lock screen had the session
+- On 4.6.3: the plugin removed while Liquid Panel's lock screen had the session
   locked, which kept it locked until the password, and then put Omarchy's own
   back. An app dragged from the grid to the dock, the grid's right-click menu,
   a notification's buttons, `omarchy-shell shell hideAll`, the update icon, and
   the lock and unlock with animations on.
 - 0.12.1 with its lock screen on updated to 0.12.2 on 4.6.1, then Omarchy
-  itself updated to 4.6.3 and restarted: Liminal's lock screen still on, and
+  itself updated to 4.6.3 and restarted: Liquid Panel's lock screen still on, and
   working.
 - An update through Update Automatically's hook on 4.6.3: the shell restarted
   once, and not asked for again.
@@ -179,7 +179,7 @@ companions and color code.
 
 Not yet checked in a test session, because each needs the real machine:
 
-- What Liminal does when no lock screen is loaded, or one gives no clear
+- What Liquid Panel does when no lock screen is loaded, or one gives no clear
   answer: against the stand-in only.
 - Unlocking with a fingerprint, and the reader waking with the screen. That
   is Omarchy's code, unchanged.

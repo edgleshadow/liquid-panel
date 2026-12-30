@@ -2,10 +2,10 @@
 //
 // The frame's settings, with Caelestia's defaults (BorderConfig, the bar's
 // innerWidth, RoundingTokens.extraLarge, AppearanceConfig.deformScale). Each
-// can be overridden from the `liminal` object of shell.json's `bar` subtree,
+// can be overridden from the `liquidpanel` object of shell.json's `bar` subtree,
 // which the shell hands the active bar as barConfig:
 //
-//   "bar": { "id": "io.github.broken-branch.liminal", "liminal": { "border": 12 } }
+//   "bar": { "id": "io.github.liquidpanel", "liquidpanel": { "border": 12 } }
 //
 // `border` is the frame's border: the width of the frame on every edge but
 // the bar's. `thickness` is its older name and still works when `border` is
@@ -15,7 +15,7 @@ import QtQuick
 QtObject {
   id: root
 
-  // barConfig.liminal, or nothing.
+  // barConfig.liquidpanel, or nothing.
   property var source: ({})
 
   // A number, or a string holding one. Anything else (null, true, "") would
@@ -42,7 +42,7 @@ QtObject {
   readonly property string edge: string("edge", "top") === "left" ? "left" : "top"
   readonly property bool horizontal: edge !== "left"
   // Width of the frame's border, on the edges the bar is not on. Set through
-  // the Border row in the Liquid Panel menu (or `liminal setBorder`); unset
+  // the Border row in the Liquid Panel menu (or `liquidpanel setBorder`); unset
   // here means the older `thickness` setting, or the default of 10.
   readonly property real border: number("border", -1, 1, 64)
   readonly property real thickness: border >= 1 ? border : number("thickness", 10, 1, 64)

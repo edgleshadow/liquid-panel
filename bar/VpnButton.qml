@@ -10,7 +10,7 @@
 // button answers at once, then once a second until the connection is up or
 // has given up.
 //
-//   left   toggle the VPN: liminal.vpnToggle from shell.json if set, otherwise
+//   left   toggle the VPN: liquidpanel.vpnToggle from shell.json if set, otherwise
 //          NordVPN, Tailscale or the first NetworkManager VPN, whichever is
 //          installed
 //   right  open Omarchy's network panel
@@ -63,7 +63,7 @@ BarWidget {
     watch.fast = 20
     watch.restart()
     if (toggleCommand) Quickshell.execDetached(["bash", "-lc", toggleCommand])
-    else Quickshell.execDetached(["bash", "-c", defaultToggle, "liminal-vpn", strings.t("vpn.title"), strings.t("vpn.none")])
+    else Quickshell.execDetached(["bash", "-c", defaultToggle, "liquidpanel-vpn", strings.t("vpn.title"), strings.t("vpn.none")])
   }
 
   implicitWidth: button.implicitWidth

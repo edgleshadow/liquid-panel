@@ -1,4 +1,4 @@
-// Liminal: Omarchy's Toast.qml with one change, marked below: on the frame's
+// Liquid Panel: Omarchy's Toast.qml with one change, marked below: on the frame's
 // panel a card has no border and a quieter fill (see Service.qml).
 //
 // One notification card. Layout.js decides where it goes and the scene animates
@@ -250,7 +250,7 @@ Item {
     width: body.width
     height: body.height
     radius: Style.cornerRadius
-    // Liminal: on the frame's panel the card is a lighter patch of that panel.
+    // Liquid Panel: on the frame's panel the card is a lighter patch of that panel.
     // The border keeps its widths, which the card's height is measured with,
     // and loses its colour.
     readonly property bool framed: !!card.scene && card.scene.framed === true

@@ -32,7 +32,7 @@ Item {
   // Authentication passed; the session unlocks in a moment.
   property bool unlocking: false
   property var screen: null
-  // shell.json's bar subtree: whether Liminal's frame is the bar, and its settings.
+  // shell.json's bar subtree: whether Liquid Panel's frame is the bar, and its settings.
   property var barConfig: null
   // Milliseconds since the epoch.
   property double lockedSince: 0
@@ -59,7 +59,7 @@ Item {
       tried = true
     }
     onStatusChanged: {
-      if (status === Loader.Error) console.warn("Liminal lock: FrameLockView did not load; drawing Omarchy's lock view")
+      if (status === Loader.Error) console.warn("Liquid Panel lock: FrameLockView did not load; drawing Omarchy's lock view")
     }
   }
 

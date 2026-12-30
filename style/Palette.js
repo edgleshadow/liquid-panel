@@ -1,7 +1,7 @@
 .pragma library
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Liminal's colours: from the active theme's palette to the shell's surface
+// Liquid Panel's colours: from the active theme's palette to the shell's surface
 // tokens, for one of three styles, for following Omarchy, or for a colour of
 // the user's own. Pure
 // functions on "#rrggbb" strings, with no Qt in them, so
@@ -67,7 +67,7 @@ var INK_LIGHTEST_LSTAR = 92
 var INK_DARKEST_LSTAR = 10
 
 // The Hyprland blur behind the glass: Omarchy's own Glassy values
-// (default/hypr/glass.lua), so Liminal's glass matches Glassy windows.
+// (default/hypr/glass.lua), so Liquid Panel's glass matches Glassy windows.
 var BLUR = {
   size: 4,
   passes: 2,
@@ -277,7 +277,7 @@ function compute(style, theme, options) {
   // Follow Omarchy: every surface keeps the colour and opacity the active
   // theme gives it in the shell, and a theme switch is followed by the
   // shell itself, so there is nothing to work out and nothing to adjust.
-  // The alphas are Liminal's own (none imposed), not the theme's.
+  // The alphas are Liquid Panel's own (none imposed), not the theme's.
   if (style === OMARCHY) {
     var followed = inkFor(palette.bar, palette)
     return {

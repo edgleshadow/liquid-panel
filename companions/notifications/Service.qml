@@ -2,12 +2,12 @@
 // org.freedesktop.Notifications. docs/notifications.md describes the system.
 //
 // This is Omarchy's shell/plugins/notifications (Omarchy 4.6.3, MIT: see
-// LICENSE.omarchy), changed in one way: where the frame (Liminal) is
+// LICENSE.omarchy), changed in one way: where the frame (Liquid Panel) is
 // showing, the deck sits where the frame says and reports its size, so the
 // frame can grow a panel out of its corner behind the cards, and the cards
 // (Toast.qml) drop their border. Where the frame is not showing (it is not the
 // bar, or a fullscreen window has folded it away) everything is Omarchy's own.
-// The changes are marked "Liminal:".
+// The changes are marked "Liquid Panel:".
 //
 // The engine began as Omapager, Copyright (c) 2026 Neil Jagdish Patel, under
 // the MIT License (https://github.com/omacom/omapager).
@@ -77,7 +77,7 @@ Item {
   readonly property string barPosition: barRef ? String(barRef.position || "top") : "top"
   readonly property bool barVertical: barPosition === "left" || barPosition === "right"
   readonly property int defaultBarSize: barVertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
-  // Liminal: where the frame wants the deck on a screen, asked over the shell's
+  // Liquid Panel: where the frame wants the deck on a screen, asked over the shell's
   // IPC registry; null where there is no frame to ask or it cannot hold the
   // deck. Reading the registry's revision makes a binding ask again when a
   // handler comes or goes.
@@ -85,7 +85,7 @@ Item {
     var revision = IpcRegistry.revision
     var tick = service.frameTick
     try {
-      var result = IpcRegistry.call("liminal-frame", "deckInsets", [String(screenName)])
+      var result = IpcRegistry.call("liquidpanel-frame", "deckInsets", [String(screenName)])
       if (!result || result.ran !== true || !result.output) return null
       var parts = String(result.output).split(",")
       var top = Number(parts[0])
@@ -96,7 +96,7 @@ Item {
       return null
     }
   }
-  // Liminal: the frame moves the deck while it is up (a panel opened from the bar
+  // Liquid Panel: the frame moves the deck while it is up (a panel opened from the bar
   // takes its corner), and the registry has no signal for that, so it is asked
   // again a few times a second while there are cards to place.
   property int frameTick: 0
@@ -106,10 +106,10 @@ Item {
     running: toasts.count > 0
     onTriggered: service.frameTick++
   }
-  // Liminal: the cards are on the frame's panel.
+  // Liquid Panel: the cards are on the frame's panel.
   readonly property bool framed: frameInsetsFor(targetDisplayName) !== null
   function reportDeck(screenName, width, height) {
-    try { IpcRegistry.call("liminal-frame", "deck", [String(screenName), Number(width) || 0, Number(height) || 0]) } catch (e) {}
+    try { IpcRegistry.call("liquidpanel-frame", "deck", [String(screenName), Number(width) || 0, Number(height) || 0]) } catch (e) {}
   }
 
   function marginsFor(screenName) {
@@ -1753,7 +1753,7 @@ Item {
           width: service.layout.width
           height: service.deckHeight
 
-          // Liminal: tell the frame where the cards are, every time they move.
+          // Liquid Panel: tell the frame where the cards are, every time they move.
           function report() {
             if (surface.showingNotifications && service.framed)
               service.reportDeck(String(surface.modelData.name), width, toasts.count > 0 ? height : 0)

@@ -112,7 +112,7 @@ case "${2:-}" in
     ;;
   setPluginEnabled)
     id="${3:-}" value="${4:-}"
-    [[ -e $HOME/lock-wont-enable && $id == *.liminal.lock && $value == "true" ]] && { echo failed; exit 0; }
+    [[ -e $HOME/lock-wont-enable && $id == *.liquidpanel.lock && $value == "true" ]] && { echo failed; exit 0; }
     if jq -e --arg id "$id" 'index($id) != null' <<<"$builtins" >/dev/null; then
       if [[ $value == "true" ]]; then
         write --arg id "$id" "$lib"'
@@ -201,7 +201,7 @@ for arg in "\$@"; do
   if [[ \$arg == "--exchange" && -e \$HOME/mv-no-exchange ]]; then echo "mv: unrecognized option '--exchange'" >&2; exit 1; fi
 done
 if [[ -e \$HOME/mv-fails-in && " \$* " != *" --exchange "* ]]; then
-  for arg in "\$@"; do [[ \$arg == *.liminal-new.* ]] && exit 1; done
+  for arg in "\$@"; do [[ \$arg == *.liquidpanel-new.* ]] && exit 1; done
 fi
 exec "$real_mv" "\$@"
 STUB
@@ -222,10 +222,10 @@ check() {
 all="clipboard dock emojis lock menu notifications osd reminders"
 # What comes with the frame unless more is asked for: all but the lock screen.
 seven="clipboard dock emojis menu notifications osd reminders"
-state="$HOME/.local/state/liminal"
+state="$HOME/.local/state/liquidpanel"
 
-# A stock shell.json with Liminal as the bar and the plugin installed, on a
-# machine that has not had Liminal before.
+# A stock shell.json with Liquid Panel as the bar and the plugin installed, on a
+# machine that has not had Liquid Panel before.
 fresh() {
   rm -rf "${plugins:?}"/* "${plugins:?}"/.[!.]* "$HOME"/*.log "$HOME/sync.out" "$HOME/.config/omarchy/hooks" "$state"
   rm -f "$HOME/shell-is-down" "$HOME/omarchy-version" "$HOME/session-locked" "$HOME/lock-is-broken" "$HOME/lock-wont-enable" \
@@ -269,13 +269,13 @@ check "$(on)" "$seven" "enter: seven companions on, the lock screen not among th
 check "$(off)" "$seven" "enter: Omarchy's own seven switched off, its lock screen still on"
 check "$(owed)" "7" "enter: each noted as owing its built-in"
 check "$([[ -e $plugins/$own.lock ]] && echo there || echo none)" "none" "enter: the lock companion is not even copied in"
-check "$(cat "$state/lock")" "new" "enter: noted as a machine that did not have Liminal's lock screen"
-check "$(asked liminal:keep-lock)" "0" "enter: the frame is not asked to turn the lock screen setting on"
+check "$(cat "$state/lock")" "new" "enter: noted as a machine that did not have Liquid Panel's lock screen"
+check "$(asked liquidpanel:keep-lock)" "0" "enter: the frame is not asked to turn the lock screen setting on"
 check "$(recorded_all $seven)" "yes" "enter: each copy made is on record, with its checksum"
 check "$(leftovers)" "0" "enter: nothing left lying beside the folders"
 check "$(menu_button)" "$own.menu" "enter: the menu's bar button is the companion's, in the same place"
 check "$(diff -rq "$plugin/companions/osd" "$plugins/$own.osd" && echo same)" "same" "enter: a companion's folder is a copy of the one carried"
-check "$(cat "$HOME/notify.log")" "Liminal is now the bar The menu, dock and window gaps are Liminal's too, the lock screen is not. Undo: omarchy bar reset" "enter for the first time: says what it changed, that the lock screen is not part of it, and the way back, and nothing else"
+check "$(cat "$HOME/notify.log")" "Liquid Panel is now the bar The menu, dock and gaps are Liquid Panel's too, the lock screen is not. Undo: omarchy bar reset" "enter for the first time: says what it changed, that the lock screen is not part of it, and the way back, and nothing else"
 check "$(( $(wc -c <"$HOME/notify.log") < 125 ))" "1" "enter for the first time: short enough to be shown whole"
 
 before=$(cat "$config")
@@ -291,7 +291,7 @@ sync enter "$plugins/$own" "$plugins/$own" off
 check "$([[ -e $HOME/notify.log ]] && echo told || echo quiet)" "quiet" "another Omarchy, companions off: nothing to say"
 sync enter "$plugins/$own"
 sync enter "$plugins/$own"
-check "$(grep -cxF "Liminal was made for Omarchy 4.6.3 This is Omarchy 4.7.0. If the menu, dock or a picker misbehaves: omarchy bar reset" "$HOME/notify.log" 2>/dev/null)" "1" "another Omarchy: said once that Liminal was made for a different one, with the way back"
+check "$(grep -cxF "Liquid Panel was made for Omarchy 4.6.3 This is Omarchy 4.7.0. If the menu, dock or a picker misbehaves: omarchy bar reset" "$HOME/notify.log" 2>/dev/null)" "1" "another Omarchy: said once that Liquid Panel was made for a different one, with the way back"
 echo "4.7.1-1" >"$HOME/omarchy-version"
 sync enter "$plugins/$own"
 check "$(grep -c "This is Omarchy 4.7" "$HOME/notify.log" 2>/dev/null)" "2" "an Omarchy newer still: said once more"
@@ -331,7 +331,7 @@ mkdir -p "$plugins/someone.osd"
 jq -n '{id: "someone.osd", kinds: ["overlay"], omarchy: {clonedFrom: "omarchy.osd"}}' >"$plugins/someone.osd/manifest.json"
 omarchy-shell -q shell setPluginEnabled someone.osd true >/dev/null
 sync enter "$plugins/$own"
-check "$(on)" "clipboard dock emojis menu notifications reminders" "another plugin's stand-in: Liminal's stays off"
+check "$(on)" "clipboard dock emojis menu notifications reminders" "another plugin's stand-in: Liquid Panel's stays off"
 check "$(omarchy-shell shell listPlugins | jq -r '.[] | select(.id == "someone.osd") | .enabled')" "true" "another plugin's stand-in: theirs stays on"
 
 # A record left by folders deleted by hand: on by the record, built-in on too.
@@ -341,7 +341,7 @@ jq '.disabledPlugins = ["omarchy.idle"] | del(.cloneSourceRestores)' "$config" >
 sync enter "$plugins/$own"
 check "$(off)" "$seven" "stale records: the built-ins are switched off again"
 
-# The menu companion's button gone from the bar while Liminal is the bar.
+# The menu companion's button gone from the bar while Liquid Panel is the bar.
 fresh
 sync enter "$plugins/$own"
 jq --arg id "$own.menu" '.bar.layout |= with_entries(.value |= map(select(.id != $id)))' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
@@ -387,10 +387,10 @@ enter
 check "$(told "restart shell")" "1" "updated by the hook, which ended without a restart: asked for"
 
 # ------------------------------------------------------------- the folders
-# A companion's folder is replaced or removed only when Liminal made it and
+# A companion's folder is replaced or removed only when Liquid Panel made it and
 # nobody has changed it since.
 
-# Every copy this version carries is in the list of those Liminal has shipped
+# Every copy this version carries is in the list of those Liquid Panel has shipped
 # (tests/shipped.sh writes it).
 missing=""
 for src in "$plugin"/companions/*/; do
@@ -409,17 +409,17 @@ rm -f "$HOME/notify.log"
 enter
 enter
 check "$(sum "$plugins/$own.dock")" "$mine" "an edited folder: left exactly as it is, though a newer copy is carried"
-check "$(told "Liminal left a folder as it is $own.dock was changed or is not Liminal's copy, so it is not updated.")" "1" "an edited folder: said, once"
+check "$(told "Liquid Panel left a folder as it is $own.dock was changed or is not Liquid Panel's copy, so it is not updated.")" "1" "an edited folder: said, once"
 check "$(told "restart shell")" "0" "an edited folder: nothing was updated, so no restart is asked for"
 check "$(on)" "$seven" "an edited folder: still switched on"
 check "$(leftovers)" "0" "an edited folder: nothing left lying beside it"
-# Put back the way Liminal carries it, it is Liminal's to update again.
+# Put back the way Liquid Panel carries it, it is Liquid Panel's to update again.
 rm -rf "${plugins:?}/$own.dock"
 "$real_cp" -r "$plugin/companions/dock" "$plugins/$own.dock"
 enter
 check "$(diff -rq "$plugins/$own/companions/dock" "$plugins/$own.dock" >/dev/null && echo same)" "same" "an edited folder put back as shipped: updated again"
 
-# One Liminal did not make: a plugin of that name installed by someone else.
+# One Liquid Panel did not make: a plugin of that name installed by someone else.
 fresh
 mkdir -p "$plugins/$own.osd"
 jq -n --arg id "$own.osd" '{id: $id, name: "Their own", kinds: ["panel"], omarchy: {clonedFrom: "omarchy.osd"}}' >"$plugins/$own.osd/manifest.json"
@@ -427,10 +427,10 @@ echo "theirs" >"$plugins/$own.osd/Theirs.qml"
 theirs=$(sum "$plugins/$own.osd")
 enter
 enter
-check "$(sum "$plugins/$own.osd")" "$theirs" "a folder Liminal did not make: left exactly as it is"
-check "$([[ -e $state/copies/$own.osd ]] && echo recorded || echo none)" "none" "a folder Liminal did not make: not taken into the record"
-check "$(told "left a folder as it is")" "1" "a folder Liminal did not make: said, once"
-check "$(recorded_all clipboard dock emojis menu notifications reminders)" "yes" "a folder Liminal did not make: the others are copied in and recorded as usual"
+check "$(sum "$plugins/$own.osd")" "$theirs" "a folder Liquid Panel did not make: left exactly as it is"
+check "$([[ -e $state/copies/$own.osd ]] && echo recorded || echo none)" "none" "a folder Liquid Panel did not make: not taken into the record"
+check "$(told "left a folder as it is")" "1" "a folder Liquid Panel did not make: said, once"
+check "$(recorded_all clipboard dock emojis menu notifications reminders)" "yes" "a folder Liquid Panel did not make: the others are copied in and recorded as usual"
 
 # A link to a folder elsewhere (a companion being worked on).
 fresh
@@ -439,7 +439,7 @@ enter
 check "$([[ -L $plugins/$own.osd ]] && readlink "$plugins/$own.osd")" "$plugin/companions/osd" "a linked folder: still the link it was"
 
 # Copies made before there was a record (0.11.1 and earlier). One that is,
-# byte for byte, a copy Liminal shipped is taken on and updated.
+# byte for byte, a copy Liquid Panel shipped is taken on and updated.
 fresh
 enter
 rm -rf "$state/copies"
@@ -454,9 +454,11 @@ check "$(diff -rq "$plugin/companions/osd" "$plugins/$own.osd" >/dev/null && ech
 check "$(told "left a folder as it is")" "0" "no record, a shipped copy: nothing to say"
 
 # The real thing, where the history is at hand: the folders 0.10.0 and
-# 0.11.1 installed, all eight switched on and Liminal's lock screen in use,
-# as it was then. This version takes them on, updates them and keeps the
-# lock screen.
+# 0.11.1 installed, all eight switched on and Liquid Panel's lock screen in use,
+# as it was then, under the old ids. The rename is breaking for those ids: the
+# shell does not list the folders as on beforehand, but their checksums are
+# still shipped ones, so this version takes them on at the new folders' paths,
+# updates them and keeps the lock screen.
 for release in 0.10.0:80adedc9faed50614d1550b2dd8498768ff5dc00 0.11.1:80ceea29987740ba14a082e6ad2919befdfffd60; do
   commit="${release#*:}"
   release="${release%%:*}"
@@ -472,17 +474,17 @@ for release in 0.10.0:80adedc9faed50614d1550b2dd8498768ff5dc00 0.11.1:80ceea2998
     omarchy-shell -q shell setPluginEnabled "$own.$name" true >/dev/null
   done
   mkdir -p "$state" && echo yes >"$state/welcome"
-  check "$(on)" "$all" "from $release: all eight on beforehand, as $release had them"
+  check "$(on)" "" "from $release: folders under the old ids are not listed as on beforehand"
   enter
-  check "$(on)" "$all" "from $release: all eight stay on, Liminal's lock screen with them"
-  check "$(omarchys_lock)" "off" "from $release: Liminal's lock screen is still the one in use"
+  check "$(on)" "$all" "from $release: all eight stay on, Liquid Panel's lock screen with them"
+  check "$(omarchys_lock)" "off" "from $release: Liquid Panel's lock screen is still the one in use"
   same=""
   for name in $all; do diff -rq "$plugin/companions/$name" "$plugins/$own.$name" >/dev/null || same+="$name "; done
   check "$same" "" "from $release: each folder is taken on and replaced by this version's"
   check "$(recorded_all $all)" "yes" "from $release: and each is on record"
   check "$(told "restart shell")" "1" "from $release: says the shell needs a restart"
   check "$(told "left a folder as it is")" "0" "from $release: nothing is called changed"
-  check "$(cat "$state/lock") $(asked liminal:keep-lock)" "keep 1" "from $release: noted as keeping its lock screen, and the frame asked to turn the setting on"
+  check "$(cat "$state/lock") $(asked liquidpanel:keep-lock)" "keep 1" "from $release: noted as keeping its lock screen, and the frame asked to turn the setting on"
   check "$(leftovers)" "0" "from $release: nothing left lying beside the folders"
 done
 
@@ -519,8 +521,8 @@ enter
 check "$(diff -rq "$plugins/$own/companions/osd" "$plugins/$own.osd" >/dev/null && echo same) $(leftovers) $(recorded_all osd)" "same 0 yes" "replaced again: the new copy is in, and on record"
 
 # A run cut short: a copy not yet moved in, and a folder moved aside.
-mkdir "$plugins/.$own.osd.liminal-new.abc123"
-"$real_mv" "$plugins/$own.dock" "$plugins/.$own.dock.liminal-old.abc123"
+mkdir "$plugins/.$own.osd.liquidpanel-new.abc123"
+"$real_mv" "$plugins/$own.dock" "$plugins/.$own.dock.liquidpanel-old.abc123"
 enter
 check "$(leftovers)" "0" "a run cut short: what it left beside the folders is cleared"
 check "$(diff -rq "$plugins/$own/companions/dock" "$plugins/$own.dock" >/dev/null && echo same)" "same" "a run cut short: the folder moved aside is back in its place"
@@ -537,21 +539,21 @@ enter
 check "$(on)" "$seven" "a first copy that fails: the next run copies them in"
 
 # ---------------------------------------------------------- the lock screen
-# Omarchy's own unless Liminal's is asked for, this Omarchy is one it is
-# known to work with, its folder is the copy Liminal carries, and it answers.
+# Omarchy's own unless Liquid Panel's is asked for, this Omarchy is one it is
+# known to work with, its folder is the copy Liquid Panel carries, and it answers.
 
 fresh
 enter on
 check "$(on)" "$all" "the lock screen switched on: all eight on"
-check "$(omarchys_lock)" "off" "the lock screen switched on: Liminal's stands in for Omarchy's"
+check "$(omarchys_lock)" "off" "the lock screen switched on: Liquid Panel's stands in for Omarchy's"
 check "$(recorded_all lock)" "yes" "the lock screen switched on: its copy is on record"
-check "$(cat "$HOME/notify.log")" "Liminal is now the bar The menu, dock, lock screen and window gaps are Liminal's too. To go back: omarchy bar reset" "the lock screen switched on from the start: the first notification says so"
+check "$(cat "$HOME/notify.log")" "Liquid Panel is now the bar The menu, dock, lock screen and gaps are Liquid Panel's too. To go back: omarchy bar reset" "the lock screen switched on from the start: the first notification says so"
 enter off
-check "$(on)" "$seven" "the lock screen switched off again: Liminal's goes off"
+check "$(on)" "$seven" "the lock screen switched off again: Liquid Panel's goes off"
 check "$(omarchys_lock)" "on" "the lock screen switched off again: Omarchy's own is back"
 check "$([[ -d $plugins/$own.lock ]] && echo kept)" "kept" "the lock screen switched off again: the folder stays for next time"
 enter on
-check "$(on) $(omarchys_lock)" "$all off" "the lock screen switched on once more: Liminal's again"
+check "$(on) $(omarchys_lock)" "$all off" "the lock screen switched on once more: Liquid Panel's again"
 
 # `companions` has the last word: a list that names lock asks for it, and a
 # list that does not leaves it out whatever the switch says.
@@ -566,13 +568,13 @@ enter on off
 check "$(on) $(omarchys_lock)" " on" "companions off: Omarchy's lock screen stays, whatever the switch says"
 
 # Every release it has been tested on, not only the one the companions are
-# copies of: Liminal's lock screen is used, and nothing is said about it.
+# copies of: Liquid Panel's lock screen is used, and nothing is said about it.
 for release in 4.6.1 4.6.2 4.6.3; do
   fresh
   echo "$release-1" >"$HOME/omarchy-version"
   enter on
-  check "$(on) $(omarchys_lock)" "$all off" "Omarchy $release: Liminal's lock screen is used"
-  check "$(told "lock screen is off") $(told "Liminal was made for")" "0 0" "Omarchy $release: no notice that it is a different one"
+  check "$(on) $(omarchys_lock)" "$all off" "Omarchy $release: Liquid Panel's lock screen is used"
+  check "$(told "lock screen is off") $(told "Liquid Panel was made for")" "0 0" "Omarchy $release: no notice that it is a different one"
 done
 
 # An Omarchy it is not known to work with: Omarchy's own stays, and a
@@ -581,27 +583,27 @@ fresh
 echo "4.7.0-1" >"$HOME/omarchy-version"
 enter on
 enter on
-check "$(on)" "$seven" "an unknown Omarchy: Liminal's lock screen is not switched on"
+check "$(on)" "$seven" "an unknown Omarchy: Liquid Panel's lock screen is not switched on"
 check "$(omarchys_lock)" "on" "an unknown Omarchy: Omarchy's own lock screen stays"
 check "$([[ -e $plugins/$own.lock ]] && echo there || echo none)" "none" "an unknown Omarchy: the lock companion is not copied in"
-check "$(grep -cxF "Liminal's lock screen is off It has not been tested on Omarchy 4.7.0. Omarchy's own lock screen is in use." "$HOME/notify.log")" "1" "an unknown Omarchy: says why, once"
+check "$(grep -cxF "Liquid Panel's lock screen is off It has not been tested on Omarchy 4.7.0. Omarchy's own lock screen is in use." "$HOME/notify.log")" "1" "an unknown Omarchy: says why, once"
 check "$(( $(grep -F "lock screen is off" "$HOME/notify.log" | wc -c) < 125 ))" "1" "an unknown Omarchy: short enough to be shown whole"
 echo "dev (abc1234)" >"$HOME/omarchy-version"
 enter on
 check "$(on) $(omarchys_lock)" "$seven on" "a development checkout of Omarchy: not a known release, Omarchy's lock screen stays"
 
-# Omarchy moves on while Liminal's lock screen is in use: Omarchy's own
-# comes back, and Liminal's returns on a release it knows.
+# Omarchy moves on while Liquid Panel's lock screen is in use: Omarchy's own
+# comes back, and Liquid Panel's returns on a release it knows.
 fresh
 enter on
 echo "4.7.0-1" >"$HOME/omarchy-version"
 enter on
-check "$(on)" "$seven" "Omarchy updated under it: Liminal's lock screen goes off"
+check "$(on)" "$seven" "Omarchy updated under it: Liquid Panel's lock screen goes off"
 check "$(omarchys_lock)" "on" "Omarchy updated under it: Omarchy's own comes back"
 check "$(told "lock screen is off It has not been tested on Omarchy 4.7.0.")" "1" "Omarchy updated under it: says why"
 rm -f "$HOME/omarchy-version"
 enter on
-check "$(on) $(omarchys_lock)" "$all off" "on a known release again: Liminal's lock screen is back"
+check "$(on) $(omarchys_lock)" "$all off" "on a known release again: Liquid Panel's lock screen is back"
 
 # Its files cannot be copied.
 fresh
@@ -609,11 +611,11 @@ echo "companions/lock" >"$HOME/cp-fails-for"
 enter on
 enter on
 check "$(on) $(omarchys_lock)" "$seven on" "the lock companion cannot be copied: Omarchy's lock screen stays"
-check "$(told "Liminal's lock screen is off Its files could not be copied. Omarchy's own lock screen is in use.")" "1" "the lock companion cannot be copied: says why, once"
+check "$(told "Liquid Panel's lock screen is off Its files could not be copied. Omarchy's own lock screen is in use.")" "1" "the lock companion cannot be copied: says why, once"
 check "$(folders | wc -w) $(leftovers)" "8 0" "the lock companion cannot be copied: no folder half-made"
 rm -f "$HOME/cp-fails-for"
 enter on
-check "$(on) $(omarchys_lock)" "$all off" "the lock companion can be copied after all: Liminal's lock screen is on"
+check "$(on) $(omarchys_lock)" "$all off" "the lock companion can be copied after all: Liquid Panel's lock screen is on"
 # An update to it that cannot be copied, while it is in use: not left running
 # as an older copy than the frame's, Omarchy's own comes back.
 echo "// newer" >>"$(a_file "$plugins/$own/companions/lock")"
@@ -624,14 +626,14 @@ check "$(on) $(omarchys_lock)" "$seven on" "an update to the lock companion cann
 check "$(sum "$plugins/$own.lock")" "$before" "an update to the lock companion cannot be copied: the old copy is as it was"
 rm -f "$HOME/cp-fails-for"
 enter on
-check "$(on) $(omarchys_lock)" "$all off" "the update can be copied after all: Liminal's lock screen is on again"
+check "$(on) $(omarchys_lock)" "$all off" "the update can be copied after all: Liquid Panel's lock screen is on again"
 
 # It will not switch on.
 fresh
 touch "$HOME/lock-wont-enable"
 enter on
 check "$(on) $(omarchys_lock)" "$seven on" "the lock companion will not switch on: Omarchy's lock screen stays"
-check "$(told "Liminal's lock screen is off It could not be switched on. Omarchy's own lock screen is in use.")" "1" "the lock companion will not switch on: says why"
+check "$(told "Liquid Panel's lock screen is off It could not be switched on. Omarchy's own lock screen is in use.")" "1" "the lock companion will not switch on: says why"
 
 # It switches on by the shell's record, but no lock screen answers.
 fresh
@@ -643,7 +645,7 @@ check "$(told "lock screen is off It could not be switched on.")" "1" "the lock 
 rm -f "$HOME/lock-is-broken"
 check "$(omarchy-shell lock isLocked)" "false" "the lock companion switched on but not answering: a lock screen answers afterwards"
 
-# Its folder was edited: not Liminal's copy any more, so not used.
+# Its folder was edited: not Liquid Panel's copy any more, so not used.
 fresh
 enter on
 echo "// mine" >>"$(a_file "$plugins/$own.lock")"
@@ -652,7 +654,7 @@ enter on
 enter on
 check "$(on) $(omarchys_lock)" "$seven on" "an edited lock folder: not used, Omarchy's lock screen comes back"
 check "$(sum "$plugins/$own.lock")" "$mine" "an edited lock folder: left exactly as it is"
-check "$(told "Liminal's lock screen is off Its folder was changed or is not Liminal's copy. Omarchy's own lock screen is in use.")" "1" "an edited lock folder: says why, once"
+check "$(told "Liquid Panel's lock screen is off Its folder was changed or is not Liquid Panel's copy. Omarchy's own lock screen is in use.")" "1" "an edited lock folder: says why, once"
 
 # The session is locked: whichever lock screen is in use stays, for now.
 fresh
@@ -660,8 +662,8 @@ enter on
 touch "$HOME/session-locked"
 before=$(cat "$config")
 enter off
-check "$(cat "$config")" "$before" "switched off while the session is locked: Liminal's lock screen is left in place"
-check "$(asked liminal:retry)" "1" "switched off while the session is locked: the frame is asked to try again later"
+check "$(cat "$config")" "$before" "switched off while the session is locked: Liquid Panel's lock screen is left in place"
+check "$(asked liquidpanel:retry)" "1" "switched off while the session is locked: the frame is asked to try again later"
 rm -f "$HOME/session-locked"
 enter off
 check "$(on) $(omarchys_lock)" "$seven on" "unlocked: now it goes off, and Omarchy's own is back"
@@ -681,7 +683,7 @@ lock_records() { jq -cS '[(.plugins // [])[] | select(.id | endswith(".lock"))],
 quiet() { [[ -e $HOME/notify.log ]] && cat "$HOME/notify.log" || echo quiet; }
 echo "what a lock screen may answer: about a minute" >&2
 for says in true nothing fails fails-false starting "Target not found." "not false"; do
-  # Omarchy's in charge, Liminal's asked for.
+  # Omarchy's in charge, Liquid Panel's asked for.
   fresh
   enter
   touch "$HOME/no-sleep"
@@ -689,29 +691,29 @@ for says in true nothing fails fails-false starting "Target not found." "not fal
   before=$(lock_records)
   echo "$says" >"$HOME/lock-says"
   enter on
-  check "$(lock_records)" "$before" "the lock says '$says', Liminal's asked for: Omarchy's stays in charge"
-  check "$([[ -e $plugins/$own.lock ]] && echo there || echo none)" "none" "the lock says '$says', Liminal's asked for: its folder is not copied in"
-  check "$(asked liminal:retry) $(quiet)" "1 quiet" "the lock says '$says', Liminal's asked for: to be tried again, nothing said"
+  check "$(lock_records)" "$before" "the lock says '$says', Liquid Panel's asked for: Omarchy's stays in charge"
+  check "$([[ -e $plugins/$own.lock ]] && echo there || echo none)" "none" "the lock says '$says', Liquid Panel's asked for: its folder is not copied in"
+  check "$(asked liquidpanel:retry) $(quiet)" "1 quiet" "the lock says '$says', Liquid Panel's asked for: to be tried again, nothing said"
   enter on
   enter on
-  check "$(lock_records) $(asked liminal:retry) $(quiet)" "$before 3 quiet" "the lock says '$says' three runs in a row: as it was, asked for again once each, nothing said"
+  check "$(lock_records) $(asked liquidpanel:retry) $(quiet)" "$before 3 quiet" "the lock says '$says' three runs in a row: as it was, asked for again once each, nothing said"
   check "$(on)" "$seven" "the lock says '$says': the other seven are on all the same"
   echo false >"$HOME/lock-says"
   enter on
-  check "$(on) $(omarchys_lock) $(asked liminal:retry)" "$all off 3" "the lock says '$says', then false on a later run: Liminal's is in charge, and nothing more to try"
+  check "$(on) $(omarchys_lock) $(asked liquidpanel:retry)" "$all off 3" "the lock says '$says', then false on a later run: Liquid Panel's is in charge, and nothing more to try"
 
-  # Liminal's in charge, a newer copy of it carried.
+  # Liquid Panel's in charge, a newer copy of it carried.
   rm -f "$HOME/notify.log" "$HOME/sync.out"
   echo "// newer" >>"$(a_file "$plugins/$own/companions/lock")"
   before="$(lock_records) $(sum "$plugins/$own.lock") $(rec lock)"
   echo "$says" >"$HOME/lock-says"
   enter on
   check "$(lock_records) $(sum "$plugins/$own.lock") $(rec lock)" "$before" "the lock says '$says', a newer copy carried: its folder and record are as they were"
-  check "$(asked liminal:retry) $(quiet)" "1 quiet" "the lock says '$says', a newer copy carried: to be tried again, nothing said"
+  check "$(asked liquidpanel:retry) $(quiet)" "1 quiet" "the lock says '$says', a newer copy carried: to be tried again, nothing said"
   # And switched off.
   enter off
-  check "$(lock_records) $(sum "$plugins/$own.lock") $(rec lock)" "$before" "the lock says '$says', Liminal's switched off: it stays in charge for now"
-  check "$(asked liminal:retry) $(quiet)" "2 quiet" "the lock says '$says', Liminal's switched off: to be tried again, nothing said"
+  check "$(lock_records) $(sum "$plugins/$own.lock") $(rec lock)" "$before" "the lock says '$says', Liquid Panel's switched off: it stays in charge for now"
+  check "$(asked liquidpanel:retry) $(quiet)" "2 quiet" "the lock says '$says', Liquid Panel's switched off: to be tried again, nothing said"
   # The Omarchy release is not a known one any more.
   echo "4.7.0-1" >"$HOME/omarchy-version"
   echo "4.7.0" >"$state/omarchy"
@@ -722,7 +724,7 @@ for says in true nothing fails fails-false starting "Target not found." "not fal
   enter on
   check "$(diff -rq "$plugins/$own/companions/lock" "$plugins/$own.lock" >/dev/null && echo same) $(on)" "same $all" "the lock says '$says', then false on a later run: the newer copy is in"
   enter off
-  check "$(on) $(omarchys_lock)" "$seven on" "the lock says 'false', Liminal's switched off: Omarchy's is back"
+  check "$(on) $(omarchys_lock)" "$seven on" "the lock says 'false', Liquid Panel's switched off: Omarchy's is back"
   check "$(grep -c "tried again every minute" "$HOME/sync.log")" "2" "the lock says '$says': the shell's log has it once for each of the two waits, not for each of the six runs"
 done
 
@@ -734,7 +736,7 @@ touch "$HOME/no-sleep"
 printf 'starting\nstarting\nas-is\n' >"$HOME/lock-says"
 rm -f "$HOME/sync.out"
 enter off
-check "$(on) $(omarchys_lock) $(asked liminal:retry)" "$seven on 0" "a shell that is still starting, then false: Omarchy's lock screen is back in the same run"
+check "$(on) $(omarchys_lock) $(asked liquidpanel:retry)" "$seven on 0" "a shell that is still starting, then false: Omarchy's lock screen is back in the same run"
 
 # Nothing is loaded that could ever answer. Omarchy's own comes back, but only
 # if the compositor says that the session is not locked.
@@ -747,7 +749,7 @@ for compositor in 0 2 127; do
   before=$(lock_records)
   enter on
   enter off
-  check "$(lock_records) $(asked liminal:retry) $(quiet)" "$before 2 quiet" "no lock screen loaded, the compositor's answer is $compositor: left as it is, to be tried again"
+  check "$(lock_records) $(asked liquidpanel:retry) $(quiet)" "$before 2 quiet" "no lock screen loaded, the compositor's answer is $compositor: left as it is, to be tried again"
   rm -f "$HOME/compositor-says"
   enter on
   check "$(on) $(omarchys_lock) $(told "It could not be switched on.")" "$seven on 1" "no lock screen loaded, then the compositor says not locked: Omarchy's is back, and why is said"
@@ -760,16 +762,16 @@ printf 'as-is\nas-is\nfails\nfails\nas-is\n' >"$HOME/lock-says"
 rm -f "$HOME/sync.out"
 before=$(lock_records)
 enter off
-check "$(lock_records) $(asked liminal:retry)" "$before 1" "no lock screen loaded, but not every time: left as it is, to be tried again"
+check "$(lock_records) $(asked liquidpanel:retry)" "$before 1" "no lock screen loaded, but not every time: left as it is, to be tried again"
 # A newer copy carried, and the one in charge never loads: Omarchy's comes
 # back first, answers, and the newer copy goes in on the next run.
 rm -f "$HOME/lock-says" "$HOME/sync.out"
 echo "// newer" >>"$(a_file "$plugins/$own/companions/lock")"
 enter on
-check "$(on) $(omarchys_lock) $(asked liminal:retry)" "$seven on 1" "a lock companion that does not load, a newer copy carried: Omarchy's comes back first"
+check "$(on) $(omarchys_lock) $(asked liquidpanel:retry)" "$seven on 1" "a lock companion that does not load, a newer copy carried: Omarchy's comes back first"
 rm -f "$HOME/lock-is-broken"
 enter on
-check "$(on) $(omarchys_lock) $(asked liminal:retry)" "$all off 1" "and the newer copy is in charge after the next run"
+check "$(on) $(omarchys_lock) $(asked liquidpanel:retry)" "$all off 1" "and the newer copy is in charge after the next run"
 # Its folder deleted by hand while it was in charge: no lock screen at all.
 fresh
 enter on
@@ -777,11 +779,11 @@ touch "$HOME/no-sleep"
 rm -rf "${plugins:?}/$own.lock" "$HOME/sync.out"
 check "$(omarchy-shell lock isLocked 2>&1)" "Target not found." "the lock companion's folder deleted by hand: no lock screen is loaded"
 enter on
-check "$(omarchys_lock) $(omarchy-shell lock isLocked) $(asked liminal:retry)" "on false 1" "the lock companion's folder deleted by hand: Omarchy's comes back"
+check "$(omarchys_lock) $(omarchy-shell lock isLocked) $(asked liquidpanel:retry)" "on false 1" "the lock companion's folder deleted by hand: Omarchy's comes back"
 enter on
-check "$(on) $(omarchys_lock)" "$all off" "the lock companion's folder deleted by hand: and Liminal's again on the next run"
+check "$(on) $(omarchys_lock)" "$all off" "the lock companion's folder deleted by hand: and Liquid Panel's again on the next run"
 
-# Another plugin's lock screen that never answers: nothing of Liminal's to
+# Another plugin's lock screen that never answers: nothing of Liquid Panel's to
 # change, so nothing to try again.
 fresh
 mkdir -p "$plugins/someone.lock"
@@ -789,16 +791,16 @@ jq -n '{id: "someone.lock", kinds: ["service"], omarchy: {clonedFrom: "omarchy.l
 omarchy-shell -q shell setPluginEnabled someone.lock true >/dev/null
 echo nothing >"$HOME/lock-says"
 enter on
-check "$(on) $(asked liminal:retry)" "$seven 0" "another plugin's lock screen in charge: Liminal's stays off, and nothing to try again"
+check "$(on) $(asked liquidpanel:retry)" "$seven 0" "another plugin's lock screen in charge: Liquid Panel's stays off, and nothing to try again"
 
-# Omarchy's lock screen switched off by hand, Liminal's never on: not
-# Liminal's to switch back on.
+# Omarchy's lock screen switched off by hand, Liquid Panel's never on: not
+# Liquid Panel's to switch back on.
 fresh
 omarchy-shell -q shell setPluginEnabled omarchy.lock false >/dev/null
 enter
 check "$(omarchys_lock)" "off" "Omarchy's lock screen switched off by hand: stays off"
 enter on
-check "$(on) $(omarchys_lock) $(asked liminal:retry)" "$seven off 0" "Omarchy's lock screen switched off by hand, Liminal's asked for: both stay off, and nothing to try again"
+check "$(on) $(omarchys_lock) $(asked liquidpanel:retry)" "$seven off 0" "Omarchy's lock screen switched off by hand, Liquid Panel's asked for: both stay off, and nothing to try again"
 
 # Kept from before there was a switch (0.11.1 and earlier), decided once.
 # In use at the time: kept on until the setting is written, then the
@@ -808,9 +810,9 @@ enter on
 rm -rf "$state/lock" "$state/copies" "$HOME/sync.out"
 enter
 check "$(on) $(omarchys_lock)" "$all off" "the lock screen in use before the switch: stays on with nothing set"
-check "$(cat "$state/lock") $(asked liminal:keep-lock)" "keep 1" "the lock screen in use before the switch: noted, and the frame asked to turn the setting on"
+check "$(cat "$state/lock") $(asked liquidpanel:keep-lock)" "keep 1" "the lock screen in use before the switch: noted, and the frame asked to turn the setting on"
 enter
-check "$(on) $(asked liminal:keep-lock)" "$all 2" "the setting not written yet: still on, and asked again"
+check "$(on) $(asked liquidpanel:keep-lock)" "$all 2" "the setting not written yet: still on, and asked again"
 enter on
 check "$(on) $(cat "$state/lock")" "$all kept" "the setting written: on by the setting from here on"
 enter
@@ -823,15 +825,15 @@ enter off
 check "$(on) $(omarchys_lock) $(cat "$state/lock")" "$seven on kept" "kept from before, then switched off: off, and it stays off"
 enter
 check "$(on)" "$seven" "kept from before, then switched off: nothing set later does not bring it back"
-# Liminal was not the bar while it was updated: its lock screen was the one
+# Liquid Panel was not the bar while it was updated: its lock screen was the one
 # in use before, so it is again.
 fresh
 enter on
 enter on off
 rm -rf "$state/lock" "$state/copies"
-check "$(on) $([[ -f $state/welcome ]] && echo welcomed)" " welcomed" "Liminal disabled while updated: everything off beforehand"
+check "$(on) $([[ -f $state/welcome ]] && echo welcomed)" " welcomed" "Liquid Panel disabled while updated: everything off beforehand"
 enter
-check "$(on) $(cat "$state/lock")" "$all keep" "Liminal disabled while updated: its lock screen is kept when it is the bar again"
+check "$(on) $(cat "$state/lock")" "$all keep" "Liquid Panel disabled while updated: its lock screen is kept when it is the bar again"
 # With the shell not answering, nothing is decided yet.
 fresh
 touch "$HOME/shell-is-down"
@@ -839,7 +841,7 @@ enter
 check "$([[ -e $state/lock ]] && echo decided || echo open)" "open" "the shell not answering on the first run: whether to keep the lock screen is not decided yet"
 rm -f "$HOME/shell-is-down"
 
-# Leaving for another bar with Liminal's lock screen on: Omarchy's is back.
+# Leaving for another bar with Liquid Panel's lock screen on: Omarchy's is back.
 fresh
 enter on
 jq '.bar.id = "omarchy.bar"' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
@@ -865,12 +867,12 @@ for says in true nothing garbage; do
   waiting=$!
   until_true waits
   "$real_sleep" 1
-  check "$(on) $(lock_records)" "lock $before" "leave, the lock says '$says': the other seven are off, Liminal's lock screen is left in charge"
+  check "$(on) $(lock_records)" "lock $before" "leave, the lock says '$says': the other seven are off, Liquid Panel's lock screen is left in charge"
   echo false >"$HOME/lock-says"
   until_true ended "$waiting"
   check "$(ended "$waiting" && echo ended) $(on)/$(off) $(waits && echo waits)" "ended / " "leave, the lock says '$says', then false: Omarchy's lock screen is back, and the run ends"
 done
-# A second run takes over from the first, and Liminal being the bar again
+# A second run takes over from the first, and Liquid Panel being the bar again
 # ends it.
 fresh
 enter on
@@ -887,7 +889,7 @@ check "$(ended "$first" && echo ended) $(ended "$second" || echo waits)" "ended 
 other_bar "$own"
 enter on
 until_true ended "$second"
-check "$(ended "$second" && echo ended) $(lock_records)" "ended $before" "Liminal is the bar again: nothing waits any more, and its lock screen was never touched"
+check "$(ended "$second" && echo ended) $(lock_records)" "ended $before" "Liquid Panel is the bar again: nothing waits any more, and its lock screen was never touched"
 # The shell is gone for good (a logout): the wait ends.
 other_bar
 bash "$plugins/$own/bundle/sync.sh" leave "$plugins/$own" "$config" "" 2>>"$HOME/sync.log" >/dev/null &
@@ -900,8 +902,8 @@ check "$(ended "$waiting" && echo ended) $(lock_records)" "ended $before" "the s
 # ------------------------------------------------- update automatically
 
 hooks="$HOME/.config/omarchy/hooks/post-update.d"
-hook="$hooks/liminal-update"
-others() { find "$hooks" -mindepth 1 ! -name liminal-update -printf '%f=' -exec cat {} \; 2>/dev/null | sort; }
+hook="$hooks/liquidpanel-update"
+others() { find "$hooks" -mindepth 1 ! -name liquidpanel-update -printf '%f=' -exec cat {} \; 2>/dev/null | sort; }
 
 fresh
 sync enter "$plugins/$own"
@@ -922,19 +924,19 @@ check "$(others)" "$theirs" "update automatically on: the other hooks are as the
 stamp=$(stat -c %Y.%i "$hook")
 sync enter "$plugins/$own" "$plugins/$own" on "$own" on
 check "$(stat -c %Y.%i "$hook")" "$stamp" "update automatically on, again: the script is not written twice"
-printf '# older\n# liminal:update-hook\n' >"$hook"
+printf '# older\n# liquidpanel:update-hook\n' >"$hook"
 sync enter "$plugins/$own" "$plugins/$own" on "$own" on
 check "$(grep -c '^id="'"$own"'"$' "$hook")" "1" "update automatically on, an older script there: replaced by this one"
 sync enter "$plugins/$own" "$plugins/$own" on "$own" off
 check "$([[ -e $hook ]] && echo there || echo gone)" "gone" "update automatically turned off: the script goes"
 check "$(others)" "$theirs" "update automatically turned off: the other hooks are as they were"
 
-# A file of that name that is not Liminal's.
-printf '#!/bin/bash\necho not liminal\n' >"$hook"
+# A file of that name that is not Liquid Panel's.
+printf '#!/bin/bash\necho not liquidpanel\n' >"$hook"
 sync enter "$plugins/$own" "$plugins/$own" on "$own" on
-check "$(cat "$hook")" $'#!/bin/bash\necho not liminal' "someone else's file of that name: not written over"
+check "$(cat "$hook")" $'#!/bin/bash\necho not liquidpanel' "someone else's file of that name: not written over"
 sync enter "$plugins/$own" "$plugins/$own" on "$own" off
-check "$(cat "$hook")" $'#!/bin/bash\necho not liminal' "someone else's file of that name: not removed"
+check "$(cat "$hook")" $'#!/bin/bash\necho not liquidpanel' "someone else's file of that name: not removed"
 rm -f "$hook"
 
 # ------------------------------------------------------------------- leave
@@ -943,10 +945,10 @@ echo "leave runs take a few seconds each" >&2
 
 # What the frame hands over as it unloads, for the styles: the Lua that takes
 # the glass blur out of Hyprland, the user's menu file, and the script that
-# takes Liminal's rows out of it (style/MenuEntry.js).
+# takes Liquid Panel's rows out of it (style/MenuEntry.js).
 menu_script=$(node -e 'const source = require("fs").readFileSync(process.argv[1], "utf8").replace(/^\.pragma library\s*$/m, ""); process.stdout.write(new Function(source + "\nreturn SCRIPT")())' "$plugin/style/MenuEntry.js")
 menu="$work/omarchy-menu.jsonc"
-menu_with_rows=$'{\n  // liminal:begin\n  "appearance.liminal": { "label": "Liminal" },\n  // liminal:end\n  "tools.mine": { "label": "Mine" },\n}'
+menu_with_rows=$'{\n  // liquidpanel:begin\n  "appearance.liquidpanel": { "label": "Liquid Panel" },\n  // liquidpanel:end\n  "tools.mine": { "label": "Mine" },\n}'
 menu_without=$'{\n  "tools.mine": { "label": "Mine" },\n}'
 
 # Still the bar (the shell restarted, or reloaded the frame): nothing changes.
@@ -960,7 +962,7 @@ printf '%s\n' "$menu_with_rows" >"$menu"
 sync leave "$plugins/$own" "$config" "return 1" "" "return 2" "$menu" "$menu_script"
 check "$(cat "$config")" "$before" "leave while still the bar: nothing changes"
 check "$([[ -e $HOME/hyprctl.log ]] && echo sent || echo quiet)" "quiet" "leave while still the bar: Hyprland is left alone, its blur rules too"
-check "$(cat "$menu")" "$menu_with_rows" "leave while still the bar: Liminal's menu rows stay"
+check "$(cat "$menu")" "$menu_with_rows" "leave while still the bar: Liquid Panel's menu rows stay"
 check "$([[ -f $hook ]] && echo there)" "there" "leave while still the bar: the update script stays"
 
 # Another bar took over.
@@ -970,11 +972,11 @@ check "$(on)" "" "leave for another bar: companions off"
 check "$(off)" "" "leave for another bar: Omarchy's own back"
 check "$(menu_button)" "omarchy.menu" "leave for another bar: Omarchy's menu button back in its place"
 check "$(cat "$HOME/hyprctl.log")" $'repl return 1\nrepl return 2' "leave for another bar: Hyprland handed its window settings, and the glass blur taken out"
-check "$(cat "$menu")" "$menu_without" "leave for another bar: Liminal's menu rows go, the user's stay"
+check "$(cat "$menu")" "$menu_without" "leave for another bar: Liquid Panel's menu rows go, the user's stay"
 check "$(folders | wc -w)" "8" "leave for another bar: the folders stay for next time"
 check "$([[ -e $hook ]] && echo there || echo gone)" "gone" "leave for another bar: the update script goes"
 check "$(others)" "$theirs" "leave for another bar: the other hooks are as they were"
-jq '.bar.id = $own | .bar.liminal = {autoUpdate: true}' --arg own "$own" "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
+jq '.bar.id = $own | .bar.liquidpanel = {autoUpdate: true}' --arg own "$own" "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
 sync enter "$plugins/$own" "$plugins/$own" on "$own" on
 check "$([[ -x $hook ]] && echo there)" "there" "the bar again with the setting kept: the update script is back"
 
@@ -998,26 +1000,26 @@ sync leave "$plugins/$own" "$config" ""
 check "$(cat "$config")" "$before" "leave with no shell answering: nothing changes"
 rm -f "$HOME/shell-is-down"
 
-# Removed: Liminal's folder is gone.
+# Removed: Liquid Panel's folder is gone.
 fresh
 mkdir -p "$hooks"
 printf '#!/bin/bash\necho mine\n' >"$hooks/mine"
 theirs=$(others)
 sync enter "$plugins/$own" "$plugins/$own" on "$own" on on
-check "$(folders | wc -w)" "9" "before removal: Liminal and its eight companions, the lock screen's too"
-jq '.bar.liminal = {style: "dark-glass"} | .bar.id = "omarchy.bar"' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
+check "$(folders | wc -w)" "9" "before removal: Liquid Panel and its eight companions, the lock screen's too"
+jq '.bar.liquidpanel = {style: "dark-glass"} | .bar.id = "omarchy.bar"' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
 rm -rf "${plugins:?}/$own"
 printf '%s\n' "$menu_with_rows" >"$menu"
 sync_gone leave "$plugins/$own" "$config" "" "$own" "return 2" "$menu" "$menu_script"
-check "$(cat "$menu")" "$menu_without" "leave after removal: Liminal's menu rows go too"
-check "$(folders)" "" "leave after removal: the companions' folders go too, each a copy Liminal made and nobody changed"
-check "$(told "Liminal was removed")" "0" "leave after removal: nothing was kept, so nothing is said"
+check "$(cat "$menu")" "$menu_without" "leave after removal: Liquid Panel's menu rows go too"
+check "$(folders)" "" "leave after removal: the companions' folders go too, each a copy Liquid Panel made and nobody changed"
+check "$(told "Liquid Panel was removed")" "0" "leave after removal: nothing was kept, so nothing is said"
 check "$([[ -e $hook ]] && echo there || echo gone)" "gone" "leave after removal: the update script goes too"
 check "$(others)" "$theirs" "leave after removal: the other hooks are as they were"
-check "$([[ -e $HOME/.local/state/liminal ]] && echo kept || echo gone)" "gone" "leave after removal: what Liminal had noted as said goes too"
+check "$([[ -e $HOME/.local/state/liquidpanel ]] && echo kept || echo gone)" "gone" "leave after removal: what Liquid Panel had noted as said goes too"
 check "$(off)" "" "leave after removal: Omarchy's own all back"
 check "$(owed)" "0" "leave after removal: nothing still owed"
-check "$(jq -c '.bar.liminal // "gone"' "$config")" '"gone"' "leave after removal: Liminal's settings taken out of shell.json"
+check "$(jq -c '.bar.liquidpanel // "gone"' "$config")" '"gone"' "leave after removal: Liquid Panel's settings taken out of shell.json"
 check "$(jq -r '.disabledPlugins | join(" ")' "$config")" "omarchy.idle" "leave after removal: what the user had switched off stays off"
 
 # Removed while the session is locked: everything but the lock screen goes at
@@ -1048,7 +1050,7 @@ sync_gone leave "$plugins/$own" "$config" "" "$own"
 check "$(folders)/$(on)/$(off)" "//" "removal, no lock screen loaded and the session not locked: Omarchy's is back"
 
 # Removed, with one companion's folder edited and another replaced by a
-# plugin of the same name that is not Liminal's: those two stay.
+# plugin of the same name that is not Liquid Panel's: those two stay.
 fresh
 enter on
 echo "// mine" >>"$(a_file "$plugins/$own.dock")"
@@ -1059,13 +1061,13 @@ theirs=$(sum "$plugins/$own.osd")
 jq '.bar.id = "omarchy.bar"' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
 rm -rf "${plugins:?}/$own" "$HOME/notify.log"
 sync_gone leave "$plugins/$own" "$config" "" "$own"
-check "$(folders)" "$own.dock $own.osd" "removal: an edited folder and one Liminal did not make stay, the other six go"
+check "$(folders)" "$own.dock $own.osd" "removal: an edited folder and one Liquid Panel did not make stay, the other six go"
 check "$(sum "$plugins/$own.dock") $(sum "$plugins/$own.osd")" "$mine $theirs" "removal: and they are exactly as they were"
 check "$(on)/$(off)" "/" "removal: both are switched off, and Omarchy's own are all back"
-check "$(told "Liminal was removed 2 plugin folder(s) named $own.\* were changed or not Liminal's copies, and were kept.")" "1" "removal: says that two were kept"
+check "$(told "Liquid Panel was removed 2 plugin folder(s) named $own.\* were changed or not Liquid Panel's copies, and were kept.")" "1" "removal: says that two were kept"
 
 # Removed with no record at all (the state folder deleted by hand): nothing
-# says which folders Liminal made, so all stay.
+# says which folders Liquid Panel made, so all stay.
 fresh
 enter
 jq '.bar.id = "omarchy.bar"' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
@@ -1087,11 +1089,11 @@ fresh
 sync enter "$plugins/$own"
 mv "$config" "$work/real-shell.json"
 ln -s "$work/real-shell.json" "$config"
-jq '.bar.liminal = {style: "light-glass"} | .bar.id = "omarchy.bar"' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
+jq '.bar.liquidpanel = {style: "light-glass"} | .bar.id = "omarchy.bar"' "$config" >"$work/tmp.json" && cat "$work/tmp.json" >"$config"
 rm -rf "${plugins:?}/$own"
 sync_gone leave "$plugins/$own" "$config" "" "$own"
 check "$([[ -L $config ]] && echo link)" "link" "a symlinked shell.json is still a symlink"
-check "$(jq -c '.bar.liminal // "gone"' "$work/real-shell.json")" '"gone"' "and was cleaned through the link"
+check "$(jq -c '.bar.liquidpanel // "gone"' "$work/real-shell.json")" '"gone"' "and was cleaned through the link"
 rm -f "$config"
 
 check "$(cat "$HOME/asked-to-lock.log" 2>/dev/null)" "" "nothing was ever asked to lock the screen"

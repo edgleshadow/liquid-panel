@@ -9,7 +9,7 @@
 // (Frame.qml), shown while editing is on, and it is held by the frame as the
 // Omarchy menu is (companions/menu/Menu.qml, companions/*/Framed.qml): the
 // frame draws the panel's surface behind this card and the card slides up
-// out of the bottom edge reporting where it is (the "liminal-frame"
+// out of the bottom edge reporting where it is (the "liquidpanel-frame"
 // bottomPanel IPC, owner "edit"), so panel and menu are one surface. Rows,
 // spacing and type are the menu's, as are its lighter-patch row under the
 // pointer and hairline section dividers.
@@ -135,7 +135,7 @@ Item {
   //
   // As the menu's companions are (companions/*/Framed.qml): the frame draws
   // the panel's surface behind this card and the card slides up out of the
-  // bottom edge, reporting where it is ("liminal-frame" bottomPanel, owner
+  // bottom edge, reporting where it is ("liquidpanel-frame" bottomPanel, owner
   // "edit") so the frame's blob follows it and merges with the edge. While
   // the frame cannot hold it (folded away fullscreen), the card draws its
   // own surface instead. Another panel taking the bottom edge asks this
@@ -160,7 +160,7 @@ Item {
   function syncHeld() {
     var answer = -1
     try {
-      var result = IpcRegistry.call("liminal-frame", "launcherInset", [String(screenName || "")])
+      var result = IpcRegistry.call("liquidpanel-frame", "launcherInset", [String(screenName || "")])
       if (result && result.ran === true && result.output) answer = Number(result.output)
     } catch (e) {}
     held = isFinite(answer) && answer >= 0
@@ -170,7 +170,7 @@ Item {
 
   function tell(name, x, y, width, height) {
     try {
-      IpcRegistry.call("liminal-frame", "bottomPanel", ["edit", String(name), Number(x) || 0, Number(y) || 0, Number(width) || 0, Number(height) || 0])
+      IpcRegistry.call("liquidpanel-frame", "bottomPanel", ["edit", String(name), Number(x) || 0, Number(y) || 0, Number(width) || 0, Number(height) || 0])
     } catch (e) {}
   }
 
@@ -226,7 +226,7 @@ Item {
   }
 
   ShellIpc {
-    target: "liminal-edit"
+    target: "liquidpanel-edit"
 
     function giveWay(): string {
       if (root.reportedScreen) root.gaveWay = true

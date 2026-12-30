@@ -5,7 +5,7 @@
 // many each. What they say stays behind the lock.
 //
 // Read from the files Omarchy's notification service keeps (and its clone,
-// Liminal's notifications, in the same format): live.json for those still on
+// Liquid Panel's notifications, in the same format): live.json for those still on
 // screen, history.json for those that have left it.
 import QtQuick
 import QtQuick.Layouts

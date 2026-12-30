@@ -5,7 +5,7 @@
 // Omarchy's on-screen display, notifications, menu and dock are windows of
 // their own and cannot draw into the frame's, so each has a companion plugin
 // (companions/, installed by bundle/) that stands in for it, hands its state
-// to the frame over the shell's IPC registry, target "liminal-frame", and
+// to the frame over the shell's IPC registry, target "liquidpanel-frame", and
 // has it drawn as part of the frame:
 //
 //   osd(payload)          show this OSD; "ok" if the frame took it
@@ -27,7 +27,7 @@
 //
 // And it asks one thing of them: when another takes the bottom panel, the one
 // that had it is told to close, as giveWay() on its own target
-// "liminal-<owner>" ("liminal-menu" for the menu).
+// "liquidpanel-<owner>" ("liquidpanel-menu" for the menu).
 //   dockHolds(screen)     "ok" where the frame can hold the dock on that
 //                         screen, "yield" while it can but the menu has the
 //                         bottom edge, "" where it cannot
@@ -47,7 +47,7 @@
 // A caller that gets no answer (the frame is not the bar, or a fullscreen
 // window has folded it away) should draw a card of its own instead. The same
 // calls work from a terminal:
-// `omarchy-shell liminal-frame osd '{"icon":"󰕾","value":40}'`.
+// `omarchy-shell liquidpanel-frame osd '{"icon":"󰕾","value":40}'`.
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -216,7 +216,7 @@ Item {
   function giveWay(owner) {
     var heard = false
     try {
-      var result = IpcRegistry.call("liminal-" + owner, "giveWay", [])
+      var result = IpcRegistry.call("liquidpanel-" + owner, "giveWay", [])
       heard = !!result && result.ran === true
     } catch (e) {}
     if (!heard) Launcher.unheard(launcherState, owner)
@@ -284,7 +284,7 @@ Item {
   Component.onCompleted: notifyDock()
 
   ShellIpc {
-    target: "liminal-frame"
+    target: "liquidpanel-frame"
 
     function osd(payload: string): string {
       var state = null

@@ -61,7 +61,7 @@ PanelWindow {
   color: "transparent"
   surfaceFormat.opaque: false
   exclusionMode: ExclusionMode.Ignore
-  WlrLayershell.namespace: "liminal"
+  WlrLayershell.namespace: "liquidpanel"
   WlrLayershell.layer: WlrLayer.Top
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 

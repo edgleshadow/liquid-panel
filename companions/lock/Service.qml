@@ -1,7 +1,7 @@
 // Omarchy's lock screen service (shell/plugins/lock/Service.qml, Omarchy 4.6.3,
 // MIT: see LICENSE.omarchy). Everything that locks, authenticates, blanks and
-// recovers is Omarchy's, unchanged. Changed in three ways, each marked "Liminal:":
-// the lock is drawn by LockHost (Caelestia's lock screen inside Liminal's frame,
+// recovers is Omarchy's, unchanged. Changed in three ways, each marked "Liquid Panel:":
+// the lock is drawn by LockHost (Caelestia's lock screen inside Liquid Panel's frame,
 // with Omarchy's own LockView behind it should that fail to load); an unlock
 // waits for the view's way out before it lets go of the session; and the view
 // is told when the lock began.
@@ -69,10 +69,10 @@ Item {
   readonly property bool videoBackground: Util.isVideoPath(backgroundPath)
   property bool strandedLock: false
   property bool strandedLockResolved: false
-  // Liminal: authentication has passed and the view is on its way out; the
+  // Liquid Panel: authentication has passed and the view is on its way out; the
   // session unlocks when unlockTimer fires, whatever the view does.
   property bool unlocking: false
-  // Liminal: when this lock began, so the view can count what arrived since.
+  // Liquid Panel: when this lock began, so the view can count what arrived since.
   property double lockedSinceMs: 0
 
   readonly property bool locked: lockRequested || sessionLock.locked || sessionLock.secure
@@ -230,7 +230,7 @@ Item {
     fingerprintRetryTimer.stop()
     fingerprintReachTimer.stop()
     fingerprintResumeTimer.stop()
-    // Liminal: no way out is in progress once the state is reset.
+    // Liquid Panel: no way out is in progress once the state is reset.
     unlocking = false
     unlockTimer.stop()
     if (passwordPam.active) passwordPam.abort()
@@ -244,7 +244,7 @@ Item {
     }
 
     resetAuthenticationState()
-    lockedSinceMs = Date.now() // Liminal
+    lockedSinceMs = Date.now() // Liquid Panel
     lockRequested = true
     armBlankTimer()
     logEvent("lock-requested")
@@ -258,7 +258,7 @@ Item {
     return true
   }
 
-  // Liminal: authentication passed. The view plays its way out first (Caelestia
+  // Liquid Panel: authentication passed. The view plays its way out first (Caelestia
   // folds the card back into the padlock and fades the blur), then
   // completeUnlock() does what Omarchy's finishUnlock() did. With animations
   // off, or before the lock is up, there is nothing to wait for.
@@ -274,7 +274,7 @@ Item {
     unlockTimer.restart()
   }
 
-  // Liminal: a lock asked for while the view is on its way out (the lid closed
+  // Liquid Panel: a lock asked for while the view is on its way out (the lid closed
   // just after the password went in) wins: the session stays locked, and the
   // view comes back asking again.
   function cancelUnlock() {
@@ -535,7 +535,7 @@ Item {
     }
   }
 
-  // Liminal: how long the way out gets: Caelestia's large duration, and a frame.
+  // Liquid Panel: how long the way out gets: Caelestia's large duration, and a frame.
   Timer {
     id: unlockTimer
     interval: 620
@@ -585,7 +585,7 @@ Item {
 
       color: Commons.Color.background
 
-      // Liminal: LockHost in place of LockView, with the four properties after
+      // Liquid Panel: LockHost in place of LockView, with the four properties after
       // passwordText.
       LockHost {
         id: lockView
@@ -631,7 +631,7 @@ Item {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
 
-    // Liminal: LockHost in place of LockView, with the properties after
+    // Liquid Panel: LockHost in place of LockView, with the properties after
     // passwordText.
     LockHost {
       anchors.fill: parent
@@ -1012,7 +1012,7 @@ Item {
 
     function lock(): string {
       if (!root.passwordPamConfigured) return "missing-pam"
-      // Liminal: asked to lock during the way out, so there is no way out.
+      // Liquid Panel: asked to lock during the way out, so there is no way out.
       root.cancelUnlock()
       // omarchy-system-sleep-lock asks for the lock before every suspend.
       if (root.currentlyLocked()) root.noteSleepRequested()

@@ -66,8 +66,8 @@ Item {
   }
   // The frame's own widgets, by id.
   readonly property string localSource: {
-    if (moduleName === "liminal.vpn") return Qt.resolvedUrl("VpnButton.qml")
-    if (moduleName === "liminal.camera") return Qt.resolvedUrl("CameraIndicator.qml")
+    if (moduleName === "liquidpanel.vpn") return Qt.resolvedUrl("VpnButton.qml")
+    if (moduleName === "liquidpanel.camera") return Qt.resolvedUrl("CameraIndicator.qml")
     if (customType === "command") return Qt.resolvedUrl("CommandWidget.qml")
     if (customType === "qml") {
       var source = String(moduleSettings.source || "")

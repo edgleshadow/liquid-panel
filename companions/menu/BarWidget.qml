@@ -1,10 +1,10 @@
-// Liminal: Omarchy's menu button, unchanged but for the id it goes by.
+// Liquid Panel: Omarchy's menu button, unchanged but for the id it goes by.
 import QtQuick
 import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "io.github.broken-branch.liminal.menu" // Liminal: this clone's id
+  moduleName: "io.github.liquidpanel.menu" // Liquid Panel: this clone's id
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 // Caelestia's lock screen (modules/lock/LockSurface.qml and Content.qml) for
-// Omarchy's lock service. The screen as it was fades to a flat colour (or blurs), Liminal's frame
+// Omarchy's lock service. The screen as it was fades to a flat colour (or blurs), Liquid Panel's frame
 // stays where it is with nothing on its bar, and a padlock spins in at the
 // middle and opens into a card: what the machine is doing either side, and
 // the clock, the date and the password between them. A passed authentication
@@ -29,11 +29,11 @@ Item {
 
   // --- settings --------------------------------------------------------------
 
-  // Liminal's frame is the bar when shell.json's bar.id says so; its settings are
-  // the `liminal` object beside it (config/Config.qml in the frame has the same
+  // Liquid Panel's frame is the bar when shell.json's bar.id says so; its settings are
+  // the `liquidpanel` object beside it (config/Config.qml in the frame has the same
   // defaults).
   readonly property var barConfig: host.barConfig && typeof host.barConfig === "object" ? host.barConfig : ({})
-  readonly property var frameSettings: barConfig.liminal && typeof barConfig.liminal === "object" ? barConfig.liminal : ({})
+  readonly property var frameSettings: barConfig.liquidpanel && typeof barConfig.liquidpanel === "object" ? barConfig.liquidpanel : ({})
 
   function setting(key, fallback, min, max) {
     var raw = frameSettings[key]
@@ -60,13 +60,13 @@ Item {
   property bool framed: false
 
   function refreshFramed() {
-    if (String(barConfig.id || "") !== "io.github.broken-branch.liminal") {
+    if (String(barConfig.id || "") !== "io.github.liquidpanel") {
       framed = false
       return
     }
     try {
       var name = host.screen ? String(host.screen.name || "") : ""
-      var answer = IpcRegistry.call("liminal-frame", "deckInsets", [name])
+      var answer = IpcRegistry.call("liquidpanel-frame", "deckInsets", [name])
       framed = answer.ran === true && String(answer.output || "") !== ""
     } catch (e) {
       framed = false
