@@ -35,15 +35,18 @@ Item {
   property var screen: null
   property bool fullscreen: false
 
-  // Widgets that stand alone in a group of their own, as Caelestia's logo,
-  // workspaces, clock and power button do.
-  readonly property var soloIds: ["omarchy.menu", "io.github.liquidpanel.menu", "omarchy.workspaces", "omarchy.clock", "omarchy.power"]
+  // Uniform spacing (local customization): no widget stands alone in a
+  // group of its own, and groups and sections add no padding or spacing of
+  // their own. Neighbouring widgets are separated only by their own slot
+  // margins (an icon's slot, a text label's margins), so every adjacent
+  // pair on the bar sits the same distance apart. A widget that hides
+  // itself still takes no room: its slot collapses to zero and the group
+  // carrying it shrinks with it, leaving no gap behind.
+  readonly property var soloIds: []
   readonly property var layout: buildLayout(api ? api.layoutConfig : null, config.vpn, config.camera)
   readonly property bool horizontal: config.horizontal
-  // Room at a group's two ends, and between one group and the next. Tighter
-  // on a top bar.
-  readonly property real groupPadding: Style.space(horizontal ? 4 : 5)
-  readonly property real groupSpacing: Style.space(horizontal ? 6 : 8)
+  readonly property real groupPadding: 0
+  readonly property real groupSpacing: 0
 
   function entryId(entry) {
     if (typeof entry === "string") return entry
