@@ -95,7 +95,11 @@ function script(glass, blur, ignoreFrame, ignoreCard) {
 // Windows flush to the frame and to each other: no gaps, borders or rounded
 // corners, so the frame is the only edge on the screen. As with glass,
 // nothing is written to Hyprland's config: the settings Hyprland had are kept
-// in the same Lua global and handed back when `flush` is false.
+// in the same Lua global and handed back when `flush` is false. Given
+// gapsIn/gapsOut (and a window corner rounding) with flush off, those are
+// set instead, with the border Hyprland had — or 2px when the Window Border
+// switch is on but Hyprland had none, 0 when it is off; the saved settings
+// are kept, so flush can still hand them back afterwards.
 //
 // A floating window lies on top of the others, and with no border has
 // nothing to set it apart from the one underneath. So floating windows keep
@@ -103,20 +107,62 @@ function script(glass, blur, ignoreFrame, ignoreCard) {
 // while windows are flush.
 var WINDOW_KEYS = ["general.gaps_in", "general.gaps_out", "general.border_size", "decoration.rounding"]
 
-function windowsScript(flush) {
+// The active window's border colour, in the accent the panel is drawn in
+// (the theme's own in Follow Omarchy): set at run time like the glass, the
+// colour Hyprland had kept beside it and handed back by borderScript(null)
+// — and by windowsScript's own branch, which the frame sends when it goes.
+// Nothing is written to Hyprland's config, so a reload puts the theme's
+// colour back and the panel sends this again after each (Styles.qml).
+function borderScript(accent) {
+  var color = null
+  if (typeof accent === "string" && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+    color = "rgba(" + parseInt(accent.substr(1, 2), 16) + "," + parseInt(accent.substr(3, 2), 16) + "," + parseInt(accent.substr(5, 2), 16) + ",ff)"
+  }
   var lines = [
     'local L = rawget(_G, "__liquidpanel")',
     'if type(L) ~= "table" then L = { rules = {} }; rawset(_G, "__liquidpanel", L) end',
-    'if ' + (flush ? "true" : "false") + ' then',
+    'if ' + (color !== null ? "true" : "false") + ' then',
+    '  if L.borderColor == nil then',
+    '    local ok, value = pcall(hl.get_config, "general.col.active_border")',
+    '    if ok and value ~= nil then L.borderColor = value end',
+    '  end',
+    '  hl.config({ general = { col = { active_border = "' + (color !== null ? color : "") + '" } } })',
+    '  return "border"',
+    'end',
+    'if L.borderColor ~= nil then',
+    '  local saved = L.borderColor',
+    '  L.borderColor = nil',
+    '  hl.config({ general = { col = { active_border = saved } } })',
+    'end',
+    'return "own"'
+  ]
+  return lines.join("\n")
+}
+
+function windowsScript(flush, gapsIn, gapsOut, rounding, windowBorder) {
+  var custom = !flush && gapsIn !== undefined && gapsOut !== undefined
+  var capture = [
     '  if not L.windows then',
     '    L.windows = {}',
     '    for _, key in ipairs(' + luaList(WINDOW_KEYS) + ') do',
     '      local ok, value = pcall(hl.get_config, key)',
     '      if ok and value ~= nil then L.windows[key] = value end',
     '    end',
-    '  end',
+    '  end'
+  ]
+  var lines = [
+    'local L = rawget(_G, "__liquidpanel")',
+    'if type(L) ~= "table" then L = { rules = {} }; rawset(_G, "__liquidpanel", L) end',
+    'local gapsIn = ' + (custom ? luaNumber(gapsIn) : "nil"),
+    'local gapsOut = ' + (custom ? luaNumber(gapsOut) : "nil"),
+    'local rounding = ' + (custom && rounding !== undefined ? luaNumber(rounding) : "nil"),
+    'local windowBorder = ' + (windowBorder === undefined ? "nil" : windowBorder ? "true" : "false"),
+    'if ' + (flush ? "true" : "false") + ' then'
+  ].concat(capture).concat([
     '  hl.config({ general = { gaps_in = 0, gaps_out = 0, border_size = 0 }, decoration = { rounding = 0 } })',
     '  local border = tonumber(L.windows["general.border_size"]) or 0',
+    '  if windowBorder == true and border == 0 then border = 2 end',
+    '  if windowBorder == false then border = 0 end',
     '  local rounding = tonumber(L.windows["decoration.rounding"]) or 0',
     '  local floats = L.rules.floats',
     '  if floats and not pcall(function() floats:set_enabled(true) end) then L.rules.floats = nil; floats = nil end',
@@ -124,6 +170,18 @@ function windowsScript(flush) {
     '    L.rules.floats = hl.window_rule({ name = "liquidpanel-floats", match = { float = true }, border_size = border, rounding = rounding })',
     '  end',
     '  return "flush"',
+    'end',
+    'if gapsIn ~= nil then'
+  ].concat(capture).concat([
+    '  if L.rules.floats then',
+    '    if not pcall(function() L.rules.floats:set_enabled(false) end) then L.rules.floats = nil end',
+    '  end',
+    '  local winRounding = rounding',
+    '  if winRounding == nil then winRounding = L.windows["decoration.rounding"] end',
+    '  local winBorder = L.windows["general.border_size"]',
+    '  if windowBorder == false then winBorder = 0 elseif windowBorder == true and (winBorder == nil or winBorder == 0) then winBorder = 2 end',
+    '  hl.config({ general = { gaps_in = gapsIn, gaps_out = gapsOut, border_size = winBorder }, decoration = { rounding = winRounding } })',
+    '  return "gaps"',
     'end',
     'if L.rules.floats then',
     '  if not pcall(function() L.rules.floats:set_enabled(false) end) then L.rules.floats = nil end',
@@ -136,7 +194,14 @@ function windowsScript(flush) {
     '    decoration = { rounding = w["decoration.rounding"] },',
     '  })',
     'end',
+    // The border colour borderScript set goes back with the rest, when the
+    // frame leaves Hyprland to Omarchy.
+    'if L.borderColor ~= nil then',
+    '  local savedBorder = L.borderColor',
+    '  L.borderColor = nil',
+    '  hl.config({ general = { col = { active_border = savedBorder } } })',
+    'end',
     'return "own"'
-  ]
+  ]))
   return lines.join("\n")
 }

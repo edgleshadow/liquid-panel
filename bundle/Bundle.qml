@@ -8,7 +8,11 @@
 //
 // Two settings under `liquidpanel` in shell.json's `bar` subtree, both on unless
 // set to false: `companions`, and `flushWindows` (no window gaps, borders or
-// rounding while the frame is up; style/Hypr.js). Two more are off unless
+// rounding while the frame is up; style/Hypr.js). With flush off, `gapsIn`,
+// `gapsOut` and `windowRounding` (the Window Gaps rows in the menu) set
+// Hyprland's gaps and window corner radius to those sizes instead, and
+// `windowBorder` (on unless false) controls the window border itself.
+// Two more are off unless
 // set to true. `autoUpdate`: the script keeps bundle/update-hook.sh among
 // Omarchy's post-update hooks while it is on. `lockScreen`: the lock
 // companion, the one of the eight that `companions` being on does not bring;
@@ -46,6 +50,24 @@ Item {
     return names.length ? names.join(",") : "off"
   }
   readonly property bool flushWindows: !root.source || root.source.flushWindows !== false
+  // The gaps the Window Gaps rows in the menu asked for, in pixels: applied
+  // while flush is off (style/Styles.qml writes them, Omarchy's own defaults
+  // 5 and 10 until then).
+  function gapValue(key, fallback) {
+    var raw = root.source ? root.source[key] : undefined
+    var value = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN
+    return isFinite(value) ? Math.max(0, Math.min(32, Math.round(value))) : fallback
+  }
+
+  readonly property int gapsIn: root.gapValue("gapsIn", 5)
+  readonly property int gapsOut: root.gapValue("gapsOut", 10)
+  // The window corner radius the same rows asked for, in pixels: Omarchy's
+  // own rounded preset (6) until then.
+  readonly property int windowRounding: root.gapValue("windowRounding", 6)
+  // The window border switch beside Flush Windows in the menu: on unless
+  // `windowBorder` is false. While on, flush-off windows keep the border
+  // Hyprland had, or 2px when it had none (style/Hypr.js).
+  readonly property bool windowBorder: !root.source || root.source.windowBorder !== false
   readonly property bool autoUpdate: !!root.source && root.source.autoUpdate === true
   // "on", "off" or "unset" (style/Settings.js).
   readonly property string lockScreen: Settings.lockSetting(root.source)
@@ -80,6 +102,10 @@ Item {
   onPluginIdChanged: settle.restart()
   onCompanionsChanged: settle.restart()
   onFlushWindowsChanged: settle.restart()
+  onGapsInChanged: settle.restart()
+  onGapsOutChanged: settle.restart()
+  onWindowRoundingChanged: settle.restart()
+  onWindowBorderChanged: settle.restart()
   onAutoUpdateChanged: settle.restart()
   onLockScreenChanged: settle.restart()
   Component.onCompleted: settle.restart()
@@ -154,7 +180,7 @@ Item {
       return
     }
     root.windowsPending = false
-    windows.command = ["hyprctl", "repl", Hypr.windowsScript(root.flushWindows)]
+    windows.command = ["hyprctl", "repl", Hypr.windowsScript(root.flushWindows, root.gapsIn, root.gapsOut, root.windowRounding, root.windowBorder)]
     windows.running = true
   }
 

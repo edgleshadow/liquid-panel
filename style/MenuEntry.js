@@ -17,7 +17,7 @@ function row(id, fields) {
   return "  " + JSON.stringify(id) + ": " + JSON.stringify(fields) + ","
 }
 
-// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, borderSettings, border, cornerRadius, custom, use,
+// labels: { title, solid, lightGlass, darkGlass, omarchy, battery, update, lock, edit, borderSettings, border, cornerRadius, windowGaps, flush, windowBorder, gapsIn, gapsOut, windowRounding, custom, use,
 // pick, enter, glass, opacity, save, remove }, already translated. The menu shows
 // a row's label and nothing else of it, so the colour and opacity in use are
 // part of the enter and opacity labels.
@@ -76,8 +76,9 @@ function block(labels, favorites) {
   if (favorites.length)
     rows.push(row(custom + ".remove", { icon: "\u{F1565}", label: labels.remove, action: "omarchy-shell -q liquidpanel removeFavoriteMenu" }))
   // Border Settings, at the end of the Custom submenu: the frame border's
-  // own rows, together. Each opens its choices, the way the glass opacity
-  // row does, and its label says the value in use.
+  // own rows, together. Like the Window Gaps rows below, the menu draws
+  // each with minus/plus buttons around its size, edited in place; the
+  // prompt actions remain for menus without the stepper.
   rows.push(
     row(custom + ".border-settings", {
       icon: "\u{F0493}",
@@ -92,6 +93,44 @@ function block(labels, favorites) {
       icon: "\u{F0607}",
       label: labels.cornerRadius,
       action: "omarchy-shell -q liquidpanel cornerRadiusMenu"
+    })
+  )
+  // Window Gaps, at the end of Liquid Panel's own rows: the flush switch,
+  // the window border switch, the gaps between windows and around them,
+  // and the windows' corner radius. The menu draws each sized row with
+  // minus/plus buttons around its size (companions/menu), edited in place
+  // in its textbox; setting a size turns flush off (style/Styles.qml).
+  rows.push(
+    row("appearance.liquidpanel.window-gaps", {
+      icon: "\u{F0353}",
+      label: labels.windowGaps
+    }),
+    row("appearance.liquidpanel.window-gaps.flush", {
+      icon: "\u{F0294}",
+      label: labels.flush,
+      checked: '[[ $(omarchy-shell liquidpanel flushWindows 2>/dev/null) == "on" ]]',
+      action: "omarchy-shell -q liquidpanel setFlushWindows toggle"
+    }),
+    row("appearance.liquidpanel.window-gaps.border", {
+      icon: "\u{F0486}",
+      label: labels.windowBorder,
+      checked: '[[ $(omarchy-shell liquidpanel windowBorder 2>/dev/null) == "on" ]]',
+      action: "omarchy-shell -q liquidpanel setWindowBorder toggle"
+    }),
+    row("appearance.liquidpanel.window-gaps.in", {
+      icon: "\u{F0278}",
+      label: labels.gapsIn,
+      action: "omarchy-shell -q liquidpanel gapsInMenu"
+    }),
+    row("appearance.liquidpanel.window-gaps.out", {
+      icon: "\u{F0293}",
+      label: labels.gapsOut,
+      action: "omarchy-shell -q liquidpanel gapsOutMenu"
+    }),
+    row("appearance.liquidpanel.window-gaps.rounding", {
+      icon: "\u{F0607}",
+      label: labels.windowRounding,
+      action: "omarchy-shell -q liquidpanel windowRoundingMenu"
     })
   )
   rows.push(

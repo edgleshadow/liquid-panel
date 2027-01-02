@@ -1033,6 +1033,73 @@ Item {
     return MenuModel.altVariant(root.items, root.whenResults, root.disabledResults, root.item(id))
   }
 
+  // Liquid Panel's sized rows carry their size in their label, as
+  // "Between Windows (5px)" or "Border (6px)": the delegate draws that size
+  // in a box between minus and plus buttons (see the row delegate), and
+  // + / - step it here. The setters keep the menu open and clamp to what
+  // the panel itself accepts for that row; the label is read back on the
+  // next menu sync.
+  function gapWhichFor(id) {
+    if (id === "appearance.liquidpanel.window-gaps.in") return "gapsIn"
+    if (id === "appearance.liquidpanel.window-gaps.out") return "gapsOut"
+    if (id === "appearance.liquidpanel.window-gaps.rounding") return "windowRounding"
+    if (id === "appearance.liquidpanel.custom.border-settings.border") return "border"
+    if (id === "appearance.liquidpanel.custom.border-settings.corner-radius") return "cornerRadius"
+    return ""
+  }
+
+  function gapRangeFor(id) {
+    if (id === "appearance.liquidpanel.custom.border-settings.border") return [1, 64]
+    if (id === "appearance.liquidpanel.custom.border-settings.corner-radius") return [0, 200]
+    return [0, 32]
+  }
+
+  function gapValueOf(label) {
+    var match = /\((\d+)px\)/.exec(String(label || ""))
+    return match ? parseInt(match[1], 10) : 0
+  }
+
+  function setGapValue(itemId, value) {
+    var which = root.gapWhichFor(itemId)
+    if (!which) return false
+    var next = typeof value === "number" ? Math.round(value) : parseInt(String(value || "").trim(), 10)
+    if (!isFinite(next)) return false
+    var range = root.gapRangeFor(itemId)
+    next = Math.max(range[0], Math.min(range[1], next))
+    root.runAction("omarchy-shell -q liquidpanel set" + which.charAt(0).toUpperCase() + which.slice(1) + " " + next)
+    return true
+  }
+
+  function stepGap(itemId, label, delta) {
+    if (!root.gapWhichFor(itemId)) return false
+    return root.setGapValue(itemId, root.gapValueOf(label) + delta)
+  }
+
+  // The size box is edited in place (the delegate's TextInput): clicking it
+  // or pressing Enter on its row focuses it instead of activating the row,
+  // which would close the menu to run a prompt. Committing (Enter in the
+  // box) hands focus back to the search line, menu still open.
+  function focusFilter() {
+    filterInput.forceActiveFocus()
+  }
+
+  function focusSelectedGapEditor() {
+    if (!root.cursorActive || root.selectedIndex < 0 || root.selectedIndex >= displayModel.count) return false
+    var row = displayModel.get(root.selectedIndex)
+    if (!row || !root.gapWhichFor(row.itemId)) return false
+    var item = resultList.itemAtIndex(root.selectedIndex)
+    if (!item || typeof item.focusGapEditor !== "function") return false
+    item.focusGapEditor()
+    return true
+  }
+
+  function stepSelectedGap(delta) {
+    if (!root.cursorActive || root.selectedIndex < 0 || root.selectedIndex >= displayModel.count) return false
+    var row = displayModel.get(root.selectedIndex)
+    if (!row || !root.gapWhichFor(row.itemId)) return false
+    return root.stepGap(row.itemId, row.label, delta)
+  }
+
   function requestDeleteSelected() {
     if (!root.cursorActive || root.selectedIndex < 0 || root.selectedIndex >= displayModel.count) return
     var row = displayModel.get(root.selectedIndex)
@@ -1682,6 +1749,11 @@ Item {
             if (root.filterText) root.setFilter("")
             else root.cancel()
             event.accepted = true
+          } else if ((event.key === Qt.Key_Plus || event.key === Qt.Key_Equal || event.key === Qt.Key_Minus || event.key === Qt.Key_Underscore)
+            && root.stepSelectedGap(event.key === Qt.Key_Plus || event.key === Qt.Key_Equal ? 1 : -1)) {
+            // Liquid Panel sized rows: + and - step the selected gap row
+            // instead of typing into the search line.
+            event.accepted = true
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText))
             event.accepted = true
@@ -1704,6 +1776,8 @@ Item {
             if (root.dmenuActive) {
               if (root.mode === "input") root.applyDmenuSelection(root.filterText)
               else if (displayModel.count > 0) root.activateIndex(root.cursorActive ? root.selectedIndex : 0)
+            } else if (root.focusSelectedGapEditor()) {
+              // Liquid Panel sized rows: Enter edits the size in its box.
             } else if (root.cursorActive) root.activateIndex(root.selectedIndex)
             else root.settleCursor()
             event.accepted = true
@@ -1882,6 +1956,27 @@ Item {
               readonly property bool hasCursor: root.cursorActive && row.index === root.selectedIndex
               readonly property bool isApp: row.kind === "app"
               readonly property bool hasIcon: row.icon.length > 0 || row.isApp
+              // Liquid Panel sized rows: drawn with minus/plus buttons
+              // around a textbox holding the size (below), its label's
+              // "(Npx)" moving into the box. Enter or a click on the row
+              // focuses the textbox to edit the number in place.
+              readonly property bool isGapStepper: root.gapWhichFor(row.itemId) !== ""
+              readonly property int gapValue: root.gapValueOf(row.label)
+
+              function focusGapEditor() {
+                gapInput.forceActiveFocus()
+                gapInput.selectAll()
+              }
+
+              function editorValue() {
+                var value = parseInt(String(gapInput.text || "").trim(), 10)
+                return isFinite(value) ? value : row.gapValue
+              }
+
+              function stepBy(delta) {
+                root.setGapValue(row.itemId, row.editorValue() + delta)
+                root.focusFilter()
+              }
 
               width: ListView.view.width
               height: root.rowHeightForDetail(row.itemId, row.detail)
@@ -1957,7 +2052,7 @@ Item {
                 id: contentColumn
                 anchors.left: row.hasIcon ? iconText.right : parent.left
                 anchors.leftMargin: row.hasIcon ? Style.space(6) : root.rowReservedBorderLeft + Style.space(18)
-                anchors.right: row.isApp ? uninstallButton.left : (root.isSnapshotRow(row.itemId) ? parent.right : trail.left)
+                anchors.right: row.isApp ? uninstallButton.left : (row.isGapStepper ? gapStepper.left : (root.isSnapshotRow(row.itemId) ? parent.right : trail.left))
                 anchors.rightMargin: root.isSnapshotRow(row.itemId) ? root.rowReservedBorderRight + Style.space(8) : Style.space(6)
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.space(3)
@@ -1966,7 +2061,7 @@ Item {
                   id: labelText
                   textFormat: Text.PlainText
                   width: parent.width
-                  text: row.altVariant ? root.labelFor(row.altVariant) : row.label
+                  text: row.altVariant ? root.labelFor(row.altVariant) : (row.isGapStepper ? row.label.replace(/ \(\d+px\)$/, "") : row.label)
                   color: row.hasCursor ? root.selectedText : root.foreground
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.heading
@@ -2036,7 +2131,164 @@ Item {
                   root.altHeld = (mouse.modifiers & Qt.AltModifier) !== 0
                   root.cursorActive = true
                   root.selectedIndex = row.index
+                  // A sized row is edited in its box, not activated: activating
+                  // it would close the menu to run its prompt action.
+                  if (row.isGapStepper) {
+                    row.focusGapEditor()
+                    return
+                  }
                   root.activateIndex(row.index, mouseArea.mapToItem(null, mouse.x, mouse.y))
+                }
+              }
+
+              // Liquid Panel sized rows: minus and plus around the size's
+              // textbox. The buttons step the size with the menu left open
+              // (the label is rewritten by the panel's next menu sync), and
+              // clicking the box focuses the textbox to type a size. Above
+              // the row's MouseArea, so they take their own clicks.
+              Row {
+                id: gapStepper
+
+                visible: row.isGapStepper && !row.disabled
+                anchors.right: parent.right
+                anchors.rightMargin: root.rowReservedBorderRight + Style.space(8)
+                y: contentColumn.y + labelText.y + (labelText.height - height) / 2
+                spacing: Style.space(6)
+
+                Rectangle {
+                  id: gapMinus
+
+                  width: Style.space(30)
+                  height: Style.space(30)
+                  radius: Style.space(8)
+                  color: gapMinusMouse.containsMouse ? Util.alpha(root.foreground, 0.16) : Util.alpha(root.foreground, 0.07)
+
+                  Text {
+                    anchors.centerIn: parent
+                    textFormat: Text.PlainText
+                    text: "−"
+                    color: row.hasCursor ? root.selectedText : root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.heading
+                    font.weight: Font.Medium
+                  }
+
+                  MouseArea {
+                    id: gapMinusMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                      root.cursorActive = true
+                      root.selectedIndex = row.index
+                      row.stepBy(-1)
+                    }
+                  }
+                }
+
+                Rectangle {
+                  width: Style.space(64)
+                  height: Style.space(30)
+                  radius: Style.space(8)
+                  color: Util.alpha(root.foreground, 0.07)
+                  border.color: Util.alpha(root.foreground, 0.28)
+                  border.width: Style.spacing.hairline
+
+                  Row {
+                    anchors.centerIn: parent
+                    spacing: Style.space(1)
+
+                    TextInput {
+                      id: gapInput
+
+                      width: Style.space(30)
+                      text: Commons.I18n.formatNumber(row.gapValue)
+                      color: row.hasCursor ? root.selectedText : root.foreground
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.body
+                      font.weight: Font.Medium
+                      horizontalAlignment: Text.AlignRight
+                      selectByMouse: true
+                      cursorVisible: activeFocus
+                      clip: true
+                      onActiveFocusChanged: if (!activeFocus) text = Commons.I18n.formatNumber(row.gapValue)
+                      Keys.onPressed: function(event) {
+                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                          root.setGapValue(row.itemId, row.editorValue())
+                          root.focusFilter()
+                          event.accepted = true
+                        } else if (event.key === Qt.Key_Escape) {
+                          text = Commons.I18n.formatNumber(row.gapValue)
+                          root.focusFilter()
+                          event.accepted = true
+                        } else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) {
+                          row.stepBy(1)
+                          event.accepted = true
+                        } else if (event.key === Qt.Key_Minus || event.key === Qt.Key_Underscore) {
+                          row.stepBy(-1)
+                          event.accepted = true
+                        } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                          root.focusFilter()
+                          root.select(event.key === Qt.Key_Up ? -1 : 1)
+                          event.accepted = true
+                        }
+                      }
+                    }
+
+                    Text {
+                      textFormat: Text.PlainText
+                      text: "px"
+                      color: row.hasCursor ? root.selectedText : root.foreground
+                      opacity: 0.6
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.bodySmall
+                      anchors.verticalCenter: parent.verticalCenter
+                    }
+                  }
+
+                  MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.IBeamCursor
+                    onClicked: {
+                      root.cursorActive = true
+                      root.selectedIndex = row.index
+                      row.focusGapEditor()
+                    }
+                  }
+                }
+
+                Rectangle {
+                  id: gapPlus
+
+                  width: Style.space(30)
+                  height: Style.space(30)
+                  radius: Style.space(8)
+                  color: gapPlusMouse.containsMouse ? Util.alpha(root.foreground, 0.16) : Util.alpha(root.foreground, 0.07)
+
+                  Text {
+                    anchors.centerIn: parent
+                    textFormat: Text.PlainText
+                    text: "+"
+                    color: row.hasCursor ? root.selectedText : root.foreground
+                    font.family: root.fontFamily
+                    font.pixelSize: Style.font.heading
+                    font.weight: Font.Medium
+                  }
+
+                  MouseArea {
+                    id: gapPlusMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                      root.cursorActive = true
+                      root.selectedIndex = row.index
+                      row.stepBy(1)
+                    }
+                  }
                 }
               }
 

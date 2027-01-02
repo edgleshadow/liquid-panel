@@ -116,6 +116,73 @@ Item {
     return true
   }
 
+  // Window gaps while the frame is up: `flushWindows` in the settings (on
+  // unless set false) runs windows flush to the frame — no gaps, borders or
+  // rounding (bundle/Bundle.qml, style/Hypr.js). With it off, `gapsIn` (the
+  // gaps between windows) and `gapsOut` (the gaps to the screen's edges) set
+  // Hyprland's gaps to those sizes instead; picking a size turns flush off,
+  // so the choice is on screen at once. Omarchy's own defaults (5 and 10)
+  // until then.
+  property bool flushWindows: true
+  // The window border itself: `windowBorder` in the settings, on unless
+  // false. While flush is on the border is off whatever this says; with
+  // flush off, on keeps Hyprland's border (2px when it had none).
+  property bool windowBorder: true
+  property int gapsIn: 5
+  property int gapsOut: 10
+  // The window corner radius in pixels: `windowRounding` in the settings,
+  // Omarchy's own rounded preset (6) until then. Not the frame's corner
+  // radius above (`rounding`), which shapes the frame itself.
+  property int windowRounding: 6
+  // The gaps and corners in use: none while windows run flush.
+  readonly property int shownGapsIn: root.flushWindows ? 0 : root.gapsIn
+  readonly property int shownGapsOut: root.flushWindows ? 0 : root.gapsOut
+  readonly property int shownWindowRounding: root.flushWindows ? 0 : root.windowRounding
+
+  function parseGap(value) {
+    var n = typeof value === "number" ? value : /^\s*\d+\s*$/.test(String(value)) ? Number(value) : NaN
+    if (!isFinite(n)) return NaN
+    n = Math.round(n)
+    return n >= 0 && n <= 32 ? n : NaN
+  }
+
+  function setFlushWindows(on) {
+    root.flushWindows = on
+    root.save("flushWindows", on, true)
+  }
+
+  function setWindowBorder(on) {
+    root.windowBorder = on
+    root.save("windowBorder", on, true)
+  }
+
+  function setGapsIn(value) {
+    var px = root.parseGap(value)
+    if (isNaN(px)) return false
+    root.gapsIn = px
+    root.save("gapsIn", px, 5)
+    if (root.flushWindows) root.setFlushWindows(false)
+    return true
+  }
+
+  function setGapsOut(value) {
+    var px = root.parseGap(value)
+    if (isNaN(px)) return false
+    root.gapsOut = px
+    root.save("gapsOut", px, 10)
+    if (root.flushWindows) root.setFlushWindows(false)
+    return true
+  }
+
+  function setWindowRounding(value) {
+    var px = root.parseGap(value)
+    if (isNaN(px)) return false
+    root.windowRounding = px
+    root.save("windowRounding", px, 6)
+    if (root.flushWindows) root.setFlushWindows(false)
+    return true
+  }
+
   // The Custom style's look, { color, glass, opacity }, and the looks kept
   // as favourites: `custom` and `favorites` in the settings (Custom.js).
   property var custom: Custom.normalize(null)
@@ -187,6 +254,7 @@ Item {
     root.writing = false
     root.applied = true
     root.syncGlass()
+    root.syncBorderColor()
   }
 
   function scheduleApply() {
@@ -239,6 +307,16 @@ Item {
     if (!isNaN(border) && border !== root.border) root.border = border
     var radius = root.parseCornerRadius(settings.rounding)
     if (!isNaN(radius) && radius !== root.cornerRadius) root.cornerRadius = radius
+    var flush = settings.flushWindows !== false
+    if (flush !== root.flushWindows) root.flushWindows = flush
+    var windowBorder = settings.windowBorder !== false
+    if (windowBorder !== root.windowBorder) root.windowBorder = windowBorder
+    var gapsIn = root.parseGap(settings.gapsIn)
+    if (!isNaN(gapsIn) && gapsIn !== root.gapsIn) root.gapsIn = gapsIn
+    var gapsOut = root.parseGap(settings.gapsOut)
+    if (!isNaN(gapsOut) && gapsOut !== root.gapsOut) root.gapsOut = gapsOut
+    var windowRounding = root.parseGap(settings.windowRounding)
+    if (!isNaN(windowRounding) && windowRounding !== root.windowRounding) root.windowRounding = windowRounding
   }
 
   onSourceChanged: root.readSettings()
@@ -447,6 +525,17 @@ Item {
     root.ask("cornerRadius", ["omarchy-menu-select", strings.t("menu.cornerRadiusPrompt")].concat(options).concat(["--"]).concat(selected))
   }
 
+  // The Window Gaps rows' textbox: a plain number in pixels, typed in.
+  // The −/+ buttons beside the size in the menu itself (companions/menu)
+  // step it by one without a prompt; this is for jumping straight there.
+  function askGaps(which) {
+    root.ask(which === "in" ? "gapsIn" : "gapsOut", ["omarchy-menu-input", strings.t(which === "in" ? "menu.gapsInPrompt" : "menu.gapsOutPrompt")])
+  }
+
+  function askWindowRounding() {
+    root.ask("windowRounding", ["omarchy-menu-input", strings.t("menu.windowRoundingPrompt")])
+  }
+
   function askRemove() {
     if (!root.favorites.length) return
     var options = []
@@ -477,6 +566,12 @@ Item {
       } else if (kind === "cornerRadius") {
         for (var c = 0; c < root.cornerRadiusChoices.length; c++)
           if (root.borderLabel(root.cornerRadiusChoices[c]) === answer) root.setCornerRadius(root.cornerRadiusChoices[c])
+      } else if (kind === "gapsIn") {
+        if (!root.setGapsIn(answer)) root.tell("menu.notGap")
+      } else if (kind === "gapsOut") {
+        if (!root.setGapsOut(answer)) root.tell("menu.notGap")
+      } else if (kind === "windowRounding") {
+        if (!root.setWindowRounding(answer)) root.tell("menu.notWindowRounding")
       } else if (kind === "remove") {
         var number = answer.split("\t").pop()
         for (var f = 0; f < root.favorites.length; f++)
@@ -520,13 +615,45 @@ Item {
     }
   }
 
+  // ---------------------------------------------------------- border colour
+
+  // The active window's border takes the accent this style is drawn in
+  // (the theme's own accent while following Omarchy), so the highlight
+  // around an application matches the panel. Like the glass it is set at
+  // run time only: Hyprland's own colour is kept in Hypr.js's Lua global
+  // and handed back when the frame goes (bundle/Bundle.qml sends
+  // windowsScript(false), whose own branch restores it).
+  property bool borderPending: false
+
+  function syncBorderColor() {
+    if (borderProcess.running) {
+      root.borderPending = true
+      return
+    }
+    root.borderPending = false
+    var accent = root.applied && root.current ? root.current.accent : null
+    borderProcess.command = ["hyprctl", "repl", Hypr.borderScript(accent)]
+    borderProcess.running = true
+  }
+
+  Process {
+    id: borderProcess
+
+    onExited: {
+      if (root.borderPending) root.syncBorderColor()
+    }
+  }
+
   // Rules set at run time go with a Hyprland config reload (a theme switch
   // does one), so they are sent again after each.
   Connections {
     target: Hyprland
 
     function onRawEvent(event) {
-      if (event.name === "configreloaded") root.syncGlass()
+      if (event.name === "configreloaded") {
+        root.syncGlass()
+        root.syncBorderColor()
+      }
     }
   }
 
@@ -549,6 +676,12 @@ Item {
       borderSettings: strings.t("menu.borderSettings"),
       border: strings.t("menu.borderNow").arg(Commons.I18n.formatNumber(root.border)),
       cornerRadius: strings.t("menu.cornerRadiusNow").arg(Commons.I18n.formatNumber(root.cornerRadius)),
+      windowGaps: strings.t("menu.windowGaps"),
+      flush: strings.t("menu.flush"),
+      windowBorder: strings.t("menu.windowBorder"),
+      gapsIn: strings.t("menu.gapsInNow").arg(Commons.I18n.formatNumber(root.shownGapsIn)),
+      gapsOut: strings.t("menu.gapsOutNow").arg(Commons.I18n.formatNumber(root.shownGapsOut)),
+      windowRounding: strings.t("menu.windowRoundingNow").arg(Commons.I18n.formatNumber(root.shownWindowRounding)),
       edit: strings.t("edit.button"),
       custom: root.styleLabel(Palette.CUSTOM),
       use: strings.t("custom.use"),
@@ -732,6 +865,73 @@ Item {
       return "ok"
     }
 
+    // Windows flush to the frame: "on" or "off". While on, the gaps, borders
+    // and rounding Hyprland had are taken off the windows.
+    function flushWindows(): string {
+      return root.flushWindows ? "on" : "off"
+    }
+
+    function setFlushWindows(value: string): string {
+      if (value !== "on" && value !== "off" && value !== "toggle") return "one of: on, off, toggle"
+      root.setFlushWindows(value === "toggle" ? !root.flushWindows : value === "on")
+      return root.flushWindows ? "on" : "off"
+    }
+
+    // The window border (the active window's highlight): "on" or "off".
+    // While flush is on the border is off whatever this says.
+    function windowBorder(): string {
+      return root.windowBorder ? "on" : "off"
+    }
+
+    function setWindowBorder(value: string): string {
+      if (value !== "on" && value !== "off" && value !== "toggle") return "one of: on, off, toggle"
+      root.setWindowBorder(value === "toggle" ? !root.windowBorder : value === "on")
+      return root.windowBorder ? "on" : "off"
+    }
+
+    // The window gaps in use, in pixels: 0 while windows run flush. The
+    // sizes the Window Gaps rows picked are the ones set with these.
+    function gapsIn(): string {
+      return String(root.shownGapsIn)
+    }
+
+    function setGapsIn(value: string): string {
+      return root.setGapsIn(value) ? String(root.gapsIn) : "a number from 0 to 32, in pixels"
+    }
+
+    function gapsInMenu(): string {
+      root.askGaps("in")
+      return "ok"
+    }
+
+    function gapsOut(): string {
+      return String(root.shownGapsOut)
+    }
+
+    function setGapsOut(value: string): string {
+      return root.setGapsOut(value) ? String(root.gapsOut) : "a number from 0 to 32, in pixels"
+    }
+
+    function gapsOutMenu(): string {
+      root.askGaps("out")
+      return "ok"
+    }
+
+    // The window corner radius in use, in pixels: 0 while windows run
+    // flush. Not the frame's corner radius (`cornerRadius` above).
+    function windowRounding(): string {
+      return String(root.shownWindowRounding)
+    }
+
+    function setWindowRounding(value: string): string {
+      return root.setWindowRounding(value) ? String(root.windowRounding) : "a number from 0 to 32, in pixels"
+    }
+
+    function windowRoundingMenu(): string {
+      root.askWindowRounding()
+      return "ok"
+    }
+
     // The Custom style's colour, "#rrggbb", or nothing before one is picked.
     function color(): string {
       return root.custom.color
@@ -825,11 +1025,17 @@ Item {
         lockScreen: root.lockScreen,
         border: root.border,
         cornerRadius: root.cornerRadius,
+        flushWindows: root.flushWindows,
+        windowBorder: root.windowBorder,
+        gapsIn: root.gapsIn,
+        gapsOut: root.gapsOut,
+        windowRounding: root.windowRounding,
         custom: root.custom,
         supported: root.supported,
         blur: root.blurAvailable,
         theme: root.theme(),
         tint: c ? c.tint : "",
+        borderColor: c ? c.accent : "",
         text: c ? c.ink : "",
         light: c ? c.light : false,
         opacity: c ? c.alpha : ({}),

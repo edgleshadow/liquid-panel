@@ -121,10 +121,10 @@ function run(file, blockText) {
   return spawnSync(argv[0], argv.slice(1), { encoding: "utf8" })
 }
 {
-  const plain = { title: "Liquid Panel", solid: "Solid", lightGlass: "Light Glass", darkGlass: "Dark Glass", omarchy: "Follow Omarchy", edit: "Edit", battery: "Solid on Battery", update: "Update Automatically", lock: "Lock Screen", borderSettings: "Border Settings", border: "Border (10px)", cornerRadius: "Corner Radius (25px)",
+  const plain = { title: "Liquid Panel", solid: "Solid", lightGlass: "Light Glass", darkGlass: "Dark Glass", omarchy: "Follow Omarchy", edit: "Edit", battery: "Solid on Battery", update: "Update Automatically", lock: "Lock Screen", borderSettings: "Border Settings", border: "Border (10px)", cornerRadius: "Corner Radius (25px)", windowGaps: "Window Gaps", flush: "Flush Windows", windowBorder: "Window Border", gapsIn: "Between Windows (0px)", gapsOut: "Around Windows (0px)", windowRounding: "Window Corners (0px)",
     custom: "Custom", use: "Use Custom Color", pick: "Pick Color from Screen", enter: "Enter Color", glass: "Glass", opacity: "Glass Opacity", save: "Save as Favorite", remove: "Remove Favorite" }
   // A translation is free to hold anything.
-  const awkward = { title: 'Lim"inal $(touch ' + join(work, "pwned") + ')', solid: "So`lid`", lightGlass: "Light\\Glass", darkGlass: "Dark\nGlass", omarchy: "Fol`low $(id)", edit: "Ed`it $(id)", battery: "' ; rm -rf ~ ; '", update: "$(id) `id` \\ \"", lock: "$(omarchy-shell lock lock) `id`", borderSettings: "Bord`er Settings $(id)", border: "Bor`der $(id)", cornerRadius: "Corn`er $(id)",
+  const awkward = { title: 'Lim"inal $(touch ' + join(work, "pwned") + ')', solid: "So`lid`", lightGlass: "Light\\Glass", darkGlass: "Dark\nGlass", omarchy: "Fol`low $(id)", edit: "Ed`it $(id)", battery: "' ; rm -rf ~ ; '", update: "$(id) `id` \\ \"", lock: "$(omarchy-shell lock lock) `id`", borderSettings: "Bord`er Settings $(id)", border: "Bor`der $(id)", cornerRadius: "Corn`er $(id)", windowGaps: "Win`dow Gaps $(id)", flush: "Flu`sh $(id)", windowBorder: "Win`dow Border $(id)", gapsIn: "Bet`ween $(id)", gapsOut: "Aro`und $(id)", windowRounding: "Win`dow Corners $(id)",
     custom: '$(touch ' + join(work, "pwned") + ')', use: "`id`", pick: "Pi\"ck", enter: "En\\ter", glass: "Gl\nass", opacity: "' ; id ; '", save: "Sa$ve", remove: "Re;move" }
   // So are the labels of the favourites' rows.
   const plainFavorites = ["#dedacf", "#17212b, glass 60%"]
@@ -133,12 +133,13 @@ function run(file, blockText) {
   const customRows = ["appearance.liquidpanel.custom", "appearance.liquidpanel.custom.use", "appearance.liquidpanel.custom.pick", "appearance.liquidpanel.custom.enter",
     "appearance.liquidpanel.custom.glass", "appearance.liquidpanel.custom.opacity", "appearance.liquidpanel.custom.save"]
   const borderSettingsRows = ["appearance.liquidpanel.custom.border-settings", "appearance.liquidpanel.custom.border-settings.border", "appearance.liquidpanel.custom.border-settings.corner-radius"]
-  const fixedAction = /^omarchy-shell -q liquidpanel (set (solid|light-glass|dark-glass|omarchy|custom)|setEditing toggle|setBattery toggle|setAutoUpdate toggle|setLockScreen toggle|borderMenu|cornerRadiusMenu|pick|enter|setGlass toggle|opacityMenu|saveFavorite|removeFavoriteMenu|useFavorite \d+)$/
-  const fixedCheck = /^\[\[ \$\(omarchy-shell liquidpanel (get|glass|editing|battery|autoUpdate|lockScreen|favorite) 2>\/dev\/null\) == "(solid|light-glass|dark-glass|omarchy|custom|on|\d+)" \]\]$/
+  const windowGapsRows = ["appearance.liquidpanel.window-gaps", "appearance.liquidpanel.window-gaps.flush", "appearance.liquidpanel.window-gaps.border", "appearance.liquidpanel.window-gaps.in", "appearance.liquidpanel.window-gaps.out", "appearance.liquidpanel.window-gaps.rounding"]
+  const fixedAction = /^omarchy-shell -q liquidpanel (set (solid|light-glass|dark-glass|omarchy|custom)|setEditing toggle|setBattery toggle|setAutoUpdate toggle|setLockScreen toggle|setFlushWindows toggle|setWindowBorder toggle|borderMenu|cornerRadiusMenu|gapsInMenu|gapsOutMenu|windowRoundingMenu|pick|enter|setGlass toggle|opacityMenu|saveFavorite|removeFavoriteMenu|useFavorite \d+)$/
+  const fixedCheck = /^\[\[ \$\(omarchy-shell liquidpanel (get|glass|editing|battery|autoUpdate|lockScreen|flushWindows|windowBorder|favorite) 2>\/dev\/null\) == "(solid|light-glass|dark-glass|omarchy|custom|on|\d+)" \]\]$/
 
   {
     const rows = parseMenu("{\n" + Menu.block(plain) + "\n}")
-    same(Object.keys(rows), styleRows.concat(customRows, borderSettingsRows, ["appearance.liquidpanel.edit", "appearance.liquidpanel.battery", "appearance.liquidpanel.update", "appearance.liquidpanel.lock"]), "no favourites: the styles, the Custom rows with Border Settings and its border and corner radius rows, and the edit, battery, update and lock rows")
+    same(Object.keys(rows), styleRows.concat(customRows, borderSettingsRows, windowGapsRows, ["appearance.liquidpanel.edit", "appearance.liquidpanel.battery", "appearance.liquidpanel.update", "appearance.liquidpanel.lock"]), "no favourites: the styles, the Custom rows with Border Settings and its border and corner radius rows, the Window Gaps rows, and the edit, battery, update and lock rows")
     check(rows["appearance.liquidpanel.lock"].label === "Lock Screen" && rows["appearance.liquidpanel.lock"].action === "omarchy-shell -q liquidpanel setLockScreen toggle" && rows["appearance.liquidpanel.lock"].checked === '[[ $(omarchy-shell liquidpanel lockScreen 2>/dev/null) == "on" ]]', "Lock Screen is a switch: its row toggles the setting and is checked while it is on")
     check(!Object.values(rows).some(row => /(^|\s)lock lock(\s|$)/.test(String(row.action || "") + " " + String(row.checked || ""))), "no row locks the screen")
     check(rows["appearance.liquidpanel.update"].label === "Update Automatically" && rows["appearance.liquidpanel.update"].action === "omarchy-shell -q liquidpanel setAutoUpdate toggle" && rows["appearance.liquidpanel.update"].checked === '[[ $(omarchy-shell liquidpanel autoUpdate 2>/dev/null) == "on" ]]', "Update Automatically is a switch: its row toggles it and is checked while it is on")
@@ -146,6 +147,12 @@ function run(file, blockText) {
     check(!rows["appearance.liquidpanel.custom.border-settings"].action && rows["appearance.liquidpanel.custom.border-settings"].label === "Border Settings", "Border Settings is a submenu at the end of Custom, holding the border rows")
     check(rows["appearance.liquidpanel.custom.border-settings.border"].label === "Border (10px)" && rows["appearance.liquidpanel.custom.border-settings.border"].action === "omarchy-shell -q liquidpanel borderMenu" && !rows["appearance.liquidpanel.custom.border-settings.border"].checked, "Border: its row opens the border choices and its label says the width in use")
     check(rows["appearance.liquidpanel.custom.border-settings.corner-radius"].label === "Corner Radius (25px)" && rows["appearance.liquidpanel.custom.border-settings.corner-radius"].action === "omarchy-shell -q liquidpanel cornerRadiusMenu" && !rows["appearance.liquidpanel.custom.border-settings.corner-radius"].checked, "Corner Radius: its row opens the corner radius choices and its label says the radius in use")
+    check(!rows["appearance.liquidpanel.window-gaps"].action && rows["appearance.liquidpanel.window-gaps"].label === "Window Gaps", "Window Gaps is a submenu of Liquid Panel's rows")
+    check(rows["appearance.liquidpanel.window-gaps.flush"].label === "Flush Windows" && rows["appearance.liquidpanel.window-gaps.flush"].action === "omarchy-shell -q liquidpanel setFlushWindows toggle" && rows["appearance.liquidpanel.window-gaps.flush"].checked === '[[ $(omarchy-shell liquidpanel flushWindows 2>/dev/null) == "on" ]]', "Flush Windows is a switch: its row toggles flush and is checked while it is on")
+    check(rows["appearance.liquidpanel.window-gaps.border"].label === "Window Border" && rows["appearance.liquidpanel.window-gaps.border"].action === "omarchy-shell -q liquidpanel setWindowBorder toggle" && rows["appearance.liquidpanel.window-gaps.border"].checked === '[[ $(omarchy-shell liquidpanel windowBorder 2>/dev/null) == "on" ]]', "Window Border is a switch: its row toggles the window border and is checked while it is on")
+    check(rows["appearance.liquidpanel.window-gaps.in"].label === "Between Windows (0px)" && rows["appearance.liquidpanel.window-gaps.in"].action === "omarchy-shell -q liquidpanel gapsInMenu" && !rows["appearance.liquidpanel.window-gaps.in"].checked, "Between Windows: its row opens the gap choices and its label says the gap in use")
+    check(rows["appearance.liquidpanel.window-gaps.out"].label === "Around Windows (0px)" && rows["appearance.liquidpanel.window-gaps.out"].action === "omarchy-shell -q liquidpanel gapsOutMenu" && !rows["appearance.liquidpanel.window-gaps.out"].checked, "Around Windows: its row opens the gap choices and its label says the gap in use")
+    check(rows["appearance.liquidpanel.window-gaps.rounding"].label === "Window Corners (0px)" && rows["appearance.liquidpanel.window-gaps.rounding"].action === "omarchy-shell -q liquidpanel windowRoundingMenu" && !rows["appearance.liquidpanel.window-gaps.rounding"].checked, "Window Corners: its row carries the window corner radius in use, beside the gaps")
     check(!rows["appearance.liquidpanel.custom"].action && rows["appearance.liquidpanel.custom.use"].action === "omarchy-shell -q liquidpanel set custom", "Custom is a submenu, and its first row switches to it")
   }
 
@@ -156,7 +163,7 @@ function run(file, blockText) {
     check(lines.slice(1, -1).every(line => line.endsWith(",")), name + ": every row is one line that ends in a comma")
     const rows = parseMenu("{\n" + block + "\n}")
     const favoriteRows = favorites.map((_, index) => "appearance.liquidpanel.custom.favorite-" + index)
-    same(Object.keys(rows), styleRows.concat(customRows, favoriteRows, ["appearance.liquidpanel.custom.remove"], borderSettingsRows, ["appearance.liquidpanel.edit", "appearance.liquidpanel.battery", "appearance.liquidpanel.update", "appearance.liquidpanel.lock"]), name + ": the styles, the Custom rows, a row per favourite, the remove row, Border Settings with its border and corner radius rows, and the edit, battery, update and lock rows")
+    same(Object.keys(rows), styleRows.concat(customRows, favoriteRows, ["appearance.liquidpanel.custom.remove"], borderSettingsRows, windowGapsRows, ["appearance.liquidpanel.edit", "appearance.liquidpanel.battery", "appearance.liquidpanel.update", "appearance.liquidpanel.lock"]), name + ": the styles, the Custom rows, a row per favourite, the remove row, Border Settings with its border and corner radius rows, the Window Gaps rows, and the edit, battery, update and lock rows")
     check(rows["appearance.liquidpanel"].label === labels.title && rows["appearance.liquidpanel.dark-glass"].label === labels.darkGlass && rows["appearance.liquidpanel.omarchy"].label === labels.omarchy && rows["appearance.liquidpanel.custom.save"].label === labels.save, name + ": labels come through unchanged")
     check(favorites.every((label, index) => rows[favoriteRows[index]].label === label && rows[favoriteRows[index]].action === "omarchy-shell -q liquidpanel useFavorite " + index), name + ": a favourite's row carries its label and runs it by its place in the list")
     check(Object.values(rows).every(row => !row.action || fixedAction.test(row.action)), name + ": actions are fixed commands, with nothing from a label in them")
@@ -329,7 +336,7 @@ const Custom = load("style/Custom.js", ["DEFAULT_OPACITY", "MIN_OPACITY", "MAX_F
 
 // ------------------------------------------------------------ Hyprland Lua
 
-const Hypr = load("style/Hypr.js", ["script", "windowsScript", "luaNumber", "CARD_NAMESPACES", "FRAME_NAMESPACES", "SAVED_KEYS", "WINDOW_KEYS"])
+const Hypr = load("style/Hypr.js", ["script", "windowsScript", "borderScript", "luaNumber", "CARD_NAMESPACES", "FRAME_NAMESPACES", "SAVED_KEYS", "WINDOW_KEYS"])
 {
   same([Hypr.luaNumber(3), Hypr.luaNumber("2.5"), Hypr.luaNumber(NaN), Hypr.luaNumber("1; os.exit()"), Hypr.luaNumber(undefined), Hypr.luaNumber(Infinity)], ["3", "2.5", "0", "0", "0", "0"], "luaNumber: only numbers reach the Lua")
   check(Hypr.CARD_NAMESPACES.concat(Hypr.FRAME_NAMESPACES).every(name => /^[a-z-]+$/.test(name)), "layer names are plain words")
@@ -348,7 +355,7 @@ local function fresh()
   return {
     ["decoration.blur.enabled"] = false, ["decoration.blur.size"] = 4, ["decoration.blur.passes"] = 1,
     ["decoration.blur.xray"] = true, ["decoration.rounding"] = 6,
-    ["general.gaps_in"] = 5, ["general.gaps_out"] = 10, ["general.border_size"] = 2,
+    ["general.gaps_in"] = 5, ["general.gaps_out"] = 10, ["general.border_size"] = 2, ["general.col.active_border"] = "rgba(595959aa)",
   }
 end
 local settings, rules
@@ -422,6 +429,12 @@ end
     }
     const flush = chunk(Hypr.windowsScript(true))
     const own = chunk(Hypr.windowsScript(false))
+    const gaps = chunk(Hypr.windowsScript(false, 3, 6))
+    const gapsCorners = chunk(Hypr.windowsScript(false, 3, 6, 12))
+    const borderOff = chunk(Hypr.windowsScript(false, 3, 6, 12, false))
+    const borderOn = chunk(Hypr.windowsScript(false, 3, 6, 12, true))
+    const accent = chunk(Hypr.borderScript("#8fb4de"))
+    const accentOff = chunk(Hypr.borderScript(null))
     const glassOn = chunk(Hypr.script(true, blur, 0.1, 0.2))
     const glassOff = chunk(Hypr.script(false, blur, 0.1, 0.2))
 
@@ -434,6 +447,39 @@ end
     check(out[2].includes("floats=false/2/6"), "windows: and the rule goes off with flush")
     out = play([flush, own, flush])
     check(out[2].includes("floats=true/2/6") && out[2].split("floats=").length === 2, "windows: flush again switches the same rule back on")
+
+    out = play([flush, gaps, gaps, own])
+    check(out[1].startsWith("gaps ") && out[1].includes("general.gaps_in=3") && out[1].includes("general.gaps_out=6") && out[1].includes("general.border_size=2") && out[1].includes("decoration.rounding=6") && out[1].includes("floats=false/2/6"), "windows: chosen gaps replace flush's 0s, with Hyprland's border and corners back")
+    check(out[2] === out[1], "windows: chosen gaps twice is the same as once")
+    check(out[3].startsWith("own ") && out[3].includes("general.gaps_in=5") && out[3].includes("general.gaps_out=10"), "windows: and flush off afterwards still hands back Hyprland's own gaps, not the chosen ones")
+
+    out = play([gaps, flush, gaps])
+    check(out[0].startsWith("gaps ") && out[0].includes("general.gaps_in=3") && out[0].includes("general.border_size=2"), "windows: chosen gaps before any flush keep Hyprland's border and corners")
+    check(out[2].includes("general.gaps_in=3") && out[2].includes("floats=false/2/6"), "windows: and flush between them does not lose the border and corners")
+
+    out = play([flush, gapsCorners, own])
+    check(out[1].startsWith("gaps ") && out[1].includes("general.gaps_in=3") && out[1].includes("decoration.rounding=12") && out[1].includes("general.border_size=2"), "windows: a chosen corner radius replaces flush's square corners, with the chosen gaps")
+    check(out[2].startsWith("own ") && out[2].includes("decoration.rounding=6") && out[2].includes("general.gaps_in=5"), "windows: and flush off afterwards hands back Hyprland's own corners and gaps")
+
+    out = play([flush, borderOff, borderOn, own])
+    check(out[1].startsWith("gaps ") && out[1].includes("general.border_size=0") && out[1].includes("decoration.rounding=12"), "windows: the border switch off takes the border off, chosen gaps and corners kept")
+    check(out[2].startsWith("gaps ") && out[2].includes("general.border_size=2"), "windows: the border switch on puts Hyprland's border back")
+    check(out[3].startsWith("own ") && out[3].includes("general.border_size=2") && out[3].includes("general.gaps_in=5"), "windows: and flush off afterwards still hands back Hyprland's own border and gaps")
+
+    out = play([accent, accent, accentOff, accentOff])
+    check(out[0].startsWith("border ") && out[0].includes("general.col.active_border=rgba(143,180,222,ff)"), "border colour: the accent is set as the active border colour")
+    check(out[1] === out[0], "border colour: setting it twice is the same as once")
+    check(out[2].startsWith("own ") && out[2].includes("general.col.active_border=rgba(595959aa)"), "border colour: and Hyprland's own colour is handed back afterwards")
+    check(out[3] === out[2], "border colour: handing it back twice changes nothing")
+
+    out = play([accent, own])
+    check(out[1].startsWith("own ") && out[1].includes("general.col.active_border=rgba(595959aa)"), "border colour: the windows' own branch hands it back too, when the frame goes")
+
+    out = play([chunk(Hypr.borderScript("x\"; os.exit(3) --"))])
+    check(out[0].startsWith("own ") && out[0].includes("general.col.active_border=rgba(595959aa)"), "border colour: a colour that is not #rrggbb sets nothing")
+
+    out = play([flush, "RELOAD", gaps])
+    check(out[2].startsWith("gaps ") && out[2].includes("general.gaps_in=3") && out[2].includes("general.gaps_out=6") && out[2].includes("decoration.rounding=6"), "windows: chosen gaps are put back after a config reload, with the reloaded config's corners")
 
     out = play([glassOn, glassOn, glassOff, glassOff, glassOn])
     check(out[0].startsWith("blur ") && out[0].includes("decoration.blur.enabled=true") && out[0].includes("decoration.blur.size=8") && out[0].includes("decoration.blur.xray=false") && out[0].endsWith("rules=2 on=2"), "glass on: blur set and two layer rules made")
