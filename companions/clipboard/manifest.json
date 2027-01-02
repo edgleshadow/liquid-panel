@@ -3,7 +3,7 @@
   "id": "io.github.liquidpanel.clipboard",
   "name": "Liquid Panel Clipboard",
   "version": "0.12.2",
-  "author": "broken-branch",
+  "author": "edgleshadow",
   "license": "GPL-3.0-only",
   "description": "Omarchy's clipboard manager, on a panel that slides out of the bottom edge of Liquid Panel's frame. Omarchy's own card wherever the frame is not showing.",
   "kinds": [

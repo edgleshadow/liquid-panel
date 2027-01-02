@@ -49,8 +49,8 @@ Liquid Panel works with any theme. The preview shows it on
 [Rainy Glass](https://github.com/broken-branch/omarchy-rainy-glass-theme),
 then on Omarchy's Tokyo Night and Rose Pine.
 
-This copy is [edgleshadow's fork](https://github.com/edgleshadow/liquid-panel) of
-[broken-branch](https://github.com/broken-branch)'s original project, adding the
+This copy is written and maintained by [edgleshadow](https://github.com/edgleshadow)
+as a fork of [broken-branch](https://github.com/broken-branch)'s original project, adding the
 Follow Omarchy style and the menu's Edit row (see [Changelog](CHANGELOG.md)).
 Installing or updating from the URL below keeps you on this fork.
 
@@ -588,7 +588,7 @@ click it; the rest of the time it only reads which network links are up.
 
 ## Credits and license
 
-Copyright (C) 2026 broken-branch. GPL-3.0-only: see [LICENSE](LICENSE).
+Copyright (C) 2026 edgleshadow. GPL-3.0-only: see [LICENSE](LICENSE).
 
 The frame is [Caelestia's](https://github.com/caelestia-dots/shell) screen
 frame, bar and liquid popouts, rebuilt for the Omarchy shell. caelestia-shell
